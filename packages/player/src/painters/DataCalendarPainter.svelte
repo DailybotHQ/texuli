@@ -52,10 +52,12 @@ $effect.pre(() => {
   }));
 });
 let shown = $state<'month' | 'week' | 'day' | 'agenda'>('week');
+let lastView: string | undefined;
+// A value from the host is no act of a person: it moves the control and runs no action.
 $effect.pre(() => {
   shown = view;
+  lastView = view;
 });
-let lastView: string | undefined;
 $effect(() => {
   const current = shown;
   if (lastView !== undefined && current !== lastView && txPath !== undefined) {

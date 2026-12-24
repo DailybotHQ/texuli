@@ -69,10 +69,12 @@ $effect.pre(() => {
   rows = tasks;
 });
 let shown = $state<Zoom>('week');
+let lastZoom: string | undefined;
+// A value from the host is no act of a person: it moves the control and runs no action.
 $effect.pre(() => {
   shown = zoom;
+  lastZoom = zoom;
 });
-let lastZoom: string | undefined;
 $effect(() => {
   const current = shown;
   if (lastZoom !== undefined && current !== lastZoom && txPath !== undefined) {

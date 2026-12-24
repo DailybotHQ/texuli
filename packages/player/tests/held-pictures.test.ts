@@ -144,6 +144,49 @@ describe('pictures of another site', () => {
     await waitFor(() => expect(view.asked()).toEqual([`${FAR}/two.png`]));
   });
 
+  it.each([
+    [
+      'data-timeline',
+      'zoom',
+      { tasks: [{ id: 'a', title: 'A', start: '2026-01-01', end: '2026-01-05' }] },
+    ],
+    [
+      'data-calendar',
+      'view',
+      {
+        events: [
+          { id: 'a', title: 'A', start: '2026-01-01T09:00:00Z', end: '2026-01-01T10:00:00Z' },
+        ],
+      },
+    ],
+  ])('a value of the host moves %s and runs no action; a press does', async (id, prop, data) => {
+    const moves: string[] = [];
+    const control = {
+      id,
+      props: { label: 'Plan', ...data, [prop]: { $data: 'user.mode' } },
+      on: { change: [{ op: 'flowGo', event: 'next' }] },
+    };
+    const view = open(
+      page(control, { id: 'flow-view', props: { name: 'one', label: 'one' }, children: [] }),
+      { flow: FLOW },
+      {
+        dataSources: { 'user.mode': 'week' },
+        onFlowChange: (change: { to: string }) => moves.push(change.to),
+      }
+    );
+    const pressed = (name: string) =>
+      view.getByRole('button', { name }).getAttribute('aria-pressed') ??
+      view.getByRole('button', { name }).getAttribute('aria-current');
+    await view.findByRole('button', { name: 'Day' }, { timeout: 20_000 });
+    await waitFor(() => expect(pressed('Week')).toBe('true'));
+    await view.rerender({ dataSources: { 'user.mode': 'month' } } as never);
+    await waitFor(() => expect(pressed('Month')).toBe('true'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(moves).toEqual([]);
+    await fireEvent.click(view.getByRole('button', { name: 'Day' }));
+    await waitFor(() => expect(moves).toEqual(['two']));
+  });
+
   it('the host lists what loads; everything else waits, and a variable never loads', async () => {
     const tree = page(
       picture('https://images.example.com/a.png', { when: over(50_000) }),
