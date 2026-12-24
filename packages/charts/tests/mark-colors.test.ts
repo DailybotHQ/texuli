@@ -36,9 +36,16 @@ const REFUSED = [
   'red;position:fixed;inset:0;z-index:99',
   'red !important',
   'red } * { background: url(https://mark.example/a.png)',
+  // Only a plain name of the page is a local gradient.
+  'url(#a) url(https://mark.example/a.png)',
+  'url(https://mark.example/a.svg#a)',
+  'url(//mark.example/a.svg#a)',
+  "url('#a')",
+  'url(#a/../b)',
 ];
 const COLORS = [
   '#0a7',
+  'url(#sales-gradient)',
   '#00aa77cc',
   'rgb(0 170 119)',
   'rgba(0, 170, 119, 0.5)',
@@ -165,7 +172,7 @@ describe('the guard', () => {
   it.each(REFUSED)('refuses %s', (value) => expect(safeMarkColor(value)).toBeUndefined());
   it.each(COLORS)('keeps %s as it is written', (value) => expect(safeMarkColor(value)).toBe(value));
   it('refuses what is not text, and takes no time for a long one', () => {
-    for (const value of [undefined, null, 4, {}, ['red'], 'a'.repeat(1_000_000)])
+    for (const value of [undefined, null, 4, {}, ['red'], 'a'.repeat(257), 'a'.repeat(1_000_000)])
       expect(safeMarkColor(value)).toBeUndefined();
   });
 });
