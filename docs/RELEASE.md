@@ -168,8 +168,9 @@ current) and packs them: the published `files` list is `dist` and
 
 ### 0.18.1
 
-A security patch with one more fix, **prepared and not released**. The package code change is in
-`@texuli/player`; the blueprint spec stays `0.15.0`. No export was removed.
+A security patch with one more fix, **prepared and not released**. The package code changes are in
+`@texuli/player` and `@texuli/charts`; update both. The blueprint spec stays `0.15.0`. No export was
+removed.
 See [the advisory](advisories/2026-12-picture-addresses.md).
 
 **A picture no longer tells another site what a value is (`@texuli/player`).**
@@ -181,13 +182,27 @@ browser asked for it at once, and that request told the other site the answer.
   waits when a `when` or a bound prop decides that it shows, or when its
   address is in a variable. The player paints its `alt` and the button "Show
   picture from {site}" (`labels.showPicture`). A press loads the addresses of
-  that site that wait on screen then; a later one asks again.
+  that site that wait on screen then; a new address asks again.
 - `addressOrigins` (new, on `Player` and `mountPlayer`) lists the origins that
   load by themselves. With a list, even an empty one, every other picture
   waits and an address in a variable never loads.
 - **Unchanged:** a written picture that nothing decides, a picture on a later
   step of a flow, a picture of the page's own site, a value the host gives
   through `$data` or `$source`, and every `developer` blueprint.
+
+**A chart color is only a color (`@texuli/charts`).** The color of a series, a
+point, a legend item or an annotation went to the page as it was given, so an
+untrusted blueprint could write an address there, or more styles in the tooltip.
+
+- A color may use the color functions, `var()`, `calc()`, `min()`, `max()` and
+  `clamp()`, up to 256 characters, or be a gradient or a pattern of the page
+  written as `url(#name)`. For any other text the chart paints a color of the
+  theme. This holds in every tier.
+
+**A value of the host is no act of a person (`@texuli/player`).** When the host's
+own data changed the zoom of a `data-timeline` or the view of a `data-calendar`,
+the blueprint's `on.change` ran as if a person had done it. It now runs only
+when a person changes the control.
 
 **Focus stays in the player with Svelte 5.63 (`@texuli/player`).** When an
 update removed the focused control, focus fell to the page, because this Svelte
