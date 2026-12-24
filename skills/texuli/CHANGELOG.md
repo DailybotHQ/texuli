@@ -15,6 +15,11 @@ the pack, and leaves an empty `## [Unreleased]` block on top.
 
 ## [Unreleased]
 
+- The packages are on npm at `0.18.1`, a security patch (blueprint spec
+  stays `0.15.0`): hosts that show blueprints from others should update
+  `@texuli/player` and `@texuli/charts`. The components install reference
+  marks it new in `0.18.1`.
+
 ## [0.5.0] — 2026-11-13
 
 ### Changes

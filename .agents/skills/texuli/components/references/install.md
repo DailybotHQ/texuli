@@ -4,7 +4,7 @@ Back to [`../SKILL.md`](../SKILL.md).
 
 ## A. Use the packages
 
-The packages are on npm in the 0.18 line, every one at `0.18.0`, a pre-1.0 line
+The packages are on npm in the 0.18 line, every one at `0.18.1`, a pre-1.0 line
 (`latest` points to the newest, and `next` is no longer maintained and stays on `0.12.1`; 1.0.0 will be the first stable release). An app outside a
 Texuli checkout installs them plainly, for example
 `pnpm add texuli @texuli/tokens`, and pins the exact version or `^0.18.0`
@@ -14,7 +14,7 @@ runs the install; it uses the network). `@texuli/drag`,
 in `0.5.0`), `@texuli/document` and `@texuli/pages` (both first published
 in `0.7.0`), `@texuli/forms`, `@texuli/canvas` and `@texuli/sheets` (all
 three first published in `0.8.0`), `@texuli/mcp` (first published in
-`0.9.0`), and `@texuli/emojis` (first published in `0.18.0`) are in development and on npm as `0.18.0`.
+`0.9.0`), and `@texuli/emojis` (first published in `0.18.0`) are in development and on npm as `0.18.1`.
 
 New in `0.13.1` (an additive patch): `@texuli/blocks/code-field` (`CodeField`),
 `registerIcons` and `IconsProvider` in `texuli/icons`, `srcDark` and
@@ -86,6 +86,20 @@ New in `0.14.2` (a patch; an app that uses these pins `^0.14.2`):
   the value; a controlled `pressed` with a handler renders the prop.
 - Not in the agent catalog yet: `initialDate`, `Select` `block` and
   `ghost`, the `IconButton` badge.
+
+New in `0.18.1` (a security patch; blueprint spec stays `0.15.0`;
+`^0.18.0` picks it up; no export removed):
+
+- Update `@texuli/player` and `@texuli/charts` together if you show
+  blueprints from others. In the `untrusted` tier, a picture of another
+  site waits for a press when a value decides that it shows or its address
+  is in a variable; `addressOrigins` (new, on `Player` and `mountPlayer`)
+  lists the origins that load by themselves.
+- A chart color is a name, a hex color, a color function, `var()` or simple
+  arithmetic such as `calc()`; anything else paints a color of the theme.
+  `url(#name)` of your own page still works.
+- `on.change` of a `data-timeline` or `data-calendar` runs only when a
+  person changes the control, not when the host's data does.
 
 New in `0.18.0` (a `0.x` minor; blueprint spec stays `0.15.0`; pin
 `^0.18.0`, since `^0.17.0` never picks it up; no export removed):
