@@ -9,14 +9,16 @@ A security patch with one more fix, **prepared and not released**. The package c
 removed.
 See [the advisory](https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-picture-addresses.md).
 
-**A chart color is only a color (`@texuli/charts`).** The color of a series, a
-point, a legend item or an annotation went to the page as it was given, so an
-untrusted blueprint could write an address there, or more styles in the tooltip.
+**A chart color is only a color (`@texuli/charts`).** An untrusted blueprint
+could write an address in the color of a series or a point, or more styles for
+the tooltip. Legend items and annotations now have the same check.
 
-- A color may use the color functions, `var()`, `calc()`, `min()`, `max()` and
-  `clamp()`, up to 256 characters, or be a gradient or a pattern of the page
-  written as `url(#name)`. For any other text the chart paints a color of the
-  theme. This holds in every tier.
+- Names and hex colors work as before. A color may also use the color functions,
+  `var()`, `calc()`, `min()`, `max()` and `clamp()`, up to 256 characters. For
+  any other function, or for characters a color does not need, the chart paints
+  a color of the theme. This holds in every tier.
+- A gradient or a pattern of the page still works as `url(#name)`. The name may
+  have letters, digits, `-` and `_`, up to 100 characters.
 
 ## 0.18.0
 

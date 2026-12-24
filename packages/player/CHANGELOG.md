@@ -20,9 +20,10 @@ browser asked for it at once, and that request told the other site the answer.
   picture from {site}" (`labels.showPicture`). A press loads the addresses of
   that site that wait on screen then; a new address asks again.
 - `addressOrigins` (new, on `Player` and `mountPlayer`) lists the origins that
-  load by themselves. With a list, even an empty one, every other picture
-  waits and an address in a variable never loads.
-- **Unchanged:** a written picture that nothing decides, a picture on a later
+  load by themselves. With a list, even an empty one, every other picture that
+  the player paints waits, and an address in a variable never loads unless its
+  site is in the list.
+- **Unchanged without a list:** a written picture that nothing decides, a picture on a later
   step of a flow, a picture of the page's own site, a value the host gives
   through `$data` or `$source`, and every `developer` blueprint.
 

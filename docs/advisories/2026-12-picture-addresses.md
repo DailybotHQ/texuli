@@ -64,10 +64,11 @@ Update `@texuli/player` and `@texuli/charts` to `0.18.1` once it is released.
 - A value of the host that changes the zoom of a timeline or the view of a
   calendar no longer runs the actions of the blueprint for that control. A
   person's change still does.
-- A chart uses a color only when it is written with color functions, `var()` or
-  simple arithmetic such as `calc()`. It ignores any other and uses a color of
-  the theme. This holds in every tier. A gradient or a pattern of your own page,
-  written as `url(#name)`, still works.
+- A chart ignores a color that uses any function other than the color functions,
+  `var()` and simple arithmetic such as `calc()`, or that holds characters a
+  color does not need. It then uses a color of the theme. This holds in every
+  tier. A gradient or a pattern of your own page, written as `url(#name)`, still
+  works.
 
 Until then, either of these is enough for the first and the third case:
 

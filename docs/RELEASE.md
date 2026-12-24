@@ -184,20 +184,23 @@ browser asked for it at once, and that request told the other site the answer.
   picture from {site}" (`labels.showPicture`). A press loads the addresses of
   that site that wait on screen then; a new address asks again.
 - `addressOrigins` (new, on `Player` and `mountPlayer`) lists the origins that
-  load by themselves. With a list, even an empty one, every other picture
-  waits and an address in a variable never loads.
-- **Unchanged:** a written picture that nothing decides, a picture on a later
+  load by themselves. With a list, even an empty one, every other picture that
+  the player paints waits, and an address in a variable never loads unless its
+  site is in the list.
+- **Unchanged without a list:** a written picture that nothing decides, a picture on a later
   step of a flow, a picture of the page's own site, a value the host gives
   through `$data` or `$source`, and every `developer` blueprint.
 
-**A chart color is only a color (`@texuli/charts`).** The color of a series, a
-point, a legend item or an annotation went to the page as it was given, so an
-untrusted blueprint could write an address there, or more styles in the tooltip.
+**A chart color is only a color (`@texuli/charts`).** An untrusted blueprint
+could write an address in the color of a series or a point, or more styles for
+the tooltip. Legend items and annotations now have the same check.
 
-- A color may use the color functions, `var()`, `calc()`, `min()`, `max()` and
-  `clamp()`, up to 256 characters, or be a gradient or a pattern of the page
-  written as `url(#name)`. For any other text the chart paints a color of the
-  theme. This holds in every tier.
+- Names and hex colors work as before. A color may also use the color functions,
+  `var()`, `calc()`, `min()`, `max()` and `clamp()`, up to 256 characters. For
+  any other function, or for characters a color does not need, the chart paints
+  a color of the theme. This holds in every tier.
+- A gradient or a pattern of the page still works as `url(#name)`. The name may
+  have letters, digits, `-` and `_`, up to 100 characters.
 
 **A value of the host is no act of a person (`@texuli/player`).** When the host's
 own data changed the zoom of a `data-timeline` or the view of a `data-calendar`,
