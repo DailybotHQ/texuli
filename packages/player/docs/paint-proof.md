@@ -86,6 +86,9 @@ media props. It never adds a URL:
   placeholders. It would also drop `referrerpolicy="no-referrer"`.
 - **Video:** a `blocks-media` video gets `autoplay: false` and
   `controls: true`.
+- **Pictures of another site:** `heldPictures` compares each painted address
+  with the blueprint as written, and holds the ones a value decides. A node it
+  does not find there is held.
 - **Blank alt:** a blank `media-image` `alt` becomes the host's
   `labels.mediaNoAlt` (text only).
 

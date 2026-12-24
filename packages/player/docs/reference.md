@@ -115,6 +115,7 @@ The host owns every option; the blueprint can set none of them.
 | `view`, `onFlowChange` | The current flow view and its transitions (see Views and flows) |
 | `onAction` | Answers action-form intents; without it, actions are unavailable (see Action surface and receipts) |
 | `dataSources` | Host values for host-bound state variables (see Host data binding) |
+| `addressOrigins` | Origins whose pictures an untrusted blueprint loads by itself. Without it, a picture of another site waits for a press when a value decides that it shows or its address is in a variable. With it, even empty, every other picture waits |
 
 Hosts without Svelte call `mountPlayer(target, props)`, which returns
 `update(next)`, `setState(name, value)`, `getState()`, `dispatchFlow(event)`,
@@ -291,6 +292,7 @@ paint-time media policy (`applyMediaPolicy`; see
 | No autoplay | A `blocks-media` video never starts on its own, even with muted autoplay requested |
 | Keyboard activation | Video keeps its native controls (`controls` forced on), so it can always be played, paused and sought from the keyboard |
 | Text alternatives | Block images must have `alt` or `decorative: true` (their schema refuses otherwise; decorative images get `alt=""`). A `media-image` with a blank `alt` gets `labels.mediaNoAlt` ("Image without a description"). Video keeps its required `label` as `aria-label` |
+| Another site's picture | One that a value decides, or with its address in a variable, waits: its `alt` and the button `labels.showPicture` ("Show picture from {site}"). A press loads what waits on screen from that site, and nothing later |
 | Inert until resolved | A media node is an inert skeleton until its painter loads; an unresolvable source shows the family's labelled fallback, which is not a control |
 
 **Not applicable yet:** a captions toggle. No media block declares caption

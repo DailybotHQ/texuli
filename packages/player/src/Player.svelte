@@ -32,6 +32,7 @@ import {
   setPlayerInteraction,
   setPlayerLabels,
   setPlayerLandmarks,
+  setPlayerPictures,
   setPlayerSheetHost,
   setPlayerSources,
   setPlayerStateAccess,
@@ -42,6 +43,8 @@ import { type DocumentPlayerHost, documentRoot } from './document-host.ts';
 import type { PlayerDiagnosticsEvent, PlayerSize } from './embed/types.ts';
 import type { PlayerNodeError, PlayerNodeErrorPhase } from './errors.ts';
 import type { FormPlayerHost } from './form-host.ts';
+import HeldPicturePaint from './HeldPicture.svelte';
+import { type HeldPicture, heldPictures, writtenRoots } from './held-pictures.ts';
 import { withoutHostChrome, withoutHostChromeLoaders } from './host-chrome.ts';
 import { applyHostData, type DataSources } from './host-data.ts';
 import { handleSurfaceKeydown, normalizeTabOrder } from './keyboard.ts';
@@ -211,6 +214,14 @@ type Props = {
    */
   dataSources?: DataSources;
   /**
+   * Origins whose pictures an untrusted blueprint may load by itself, such as
+   * `https://images.example.com`. Without it, a written picture still loads,
+   * but one that a value decides, or whose address is in a variable, waits for
+   * a press. With it, even empty, every other picture waits, those of the page
+   * included, and an address in a variable never loads.
+   */
+  addressOrigins?: readonly string[];
+  /**
    * Whether layout painters may emit document landmarks (`<main>`). A host
    * embedding the player inline inside its own landmark passes `false`, and
    * the page layout paints a plain section instead (no duplicate `main`).
@@ -336,6 +347,7 @@ let {
   onFlowChange,
   onAction,
   dataSources,
+  addressOrigins,
   landmarks = true,
   chrome = true,
   print = false,
@@ -1059,6 +1071,30 @@ function nodeError(id: string, path: string): PlayerPaintNode {
   };
 }
 
+// Pictures of other sites that wait for a person (see `held-pictures.ts`).
+const picturesOnScreen = new Map<object, readonly HeldPicture[]>();
+let grantedPictures = $state.raw<ReadonlySet<string>>(new Set());
+setPlayerPictures({
+  granted: (address) => grantedPictures.has(address),
+  show: (owner, held) => {
+    if (held.length > 0) picturesOnScreen.set(owner, held);
+    else picturesOnScreen.delete(owner);
+  },
+  grant: (origin) => {
+    const asked = [...picturesOnScreen.values()].flat().filter((held) => held.origin === origin);
+    grantedPictures = new Set([...grantedPictures, ...asked.map(({ address }) => address)]);
+  },
+});
+let roots = $derived(split.kind === 'invalid' ? [] : writtenRoots(split.blueprint));
+
+function heldIn(id: string, path: string, props: Readonly<Record<string, unknown>>) {
+  if (tier === 'developer') return [];
+  return heldPictures({ id, path, props }, roots, {
+    addressOrigins,
+    pageOrigin: typeof location === 'undefined' ? undefined : location.origin,
+  });
+}
+
 const adapter: PaintAdapter<PlayerPaintNode> = {
   component: (node, component, children) => {
     // A loader that resolves to something other than a component (a wrong
@@ -1067,17 +1103,23 @@ const adapter: PaintAdapter<PlayerPaintNode> = {
       report(node.id, node.path, 'invalid-component');
       return nodeError(node.id, node.path);
     }
+    // Media policy after the URL policy: trust pinned, no autoplay, controls on.
+    const props = withNodePath(
+      node.id,
+      node.path,
+      applyMediaPolicy(node.id, node.props, resolvedLabels)
+    );
+    const Painted = component as Component<Record<string, unknown>>;
+    const held = heldIn(node.id, node.path, node.props);
     return {
       kind: 'component',
       id: node.id,
       path: node.path,
-      // Media policy after the URL policy: trust pinned, no autoplay, controls on.
-      props: withNodePath(
-        node.id,
-        node.path,
-        applyMediaPolicy(node.id, node.props, resolvedLabels)
-      ),
-      component: component as Component<Record<string, unknown>>,
+      props: held.length > 0 ? { heldPaint: { component: Painted, props, held } } : props,
+      component:
+        held.length > 0
+          ? (HeldPicturePaint as unknown as Component<Record<string, unknown>>)
+          : Painted,
       children,
       ...(frames.has(node.path) ? { frame: frames.get(node.path) } : {}),
       ...(outline.titles.has(node.path) ? { titleLevel: outline.titles.get(node.path) } : {}),

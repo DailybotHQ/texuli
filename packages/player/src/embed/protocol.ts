@@ -168,6 +168,7 @@ const LABEL_KEYS = [
   'placeholdersUnresolved',
   'statusChanged',
   'mediaNoAlt',
+  'showPicture',
 ] as const;
 const PLACEHOLDER_KEYS = ['unknown-id', 'tier-denied', 'no-loader', 'node-error'] as const;
 
