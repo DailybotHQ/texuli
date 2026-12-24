@@ -1,12 +1,12 @@
 <script lang="ts" module>
 import type { Component } from 'svelte';
-import type { HeldPicture } from './held-pictures.ts';
+import type { HeldPicture as HeldPictureItem } from './held-pictures.ts';
 
 /** What a waiting picture is painted from: the component it stands for, and why it waits. */
 export interface HeldPaint {
   readonly component: Component<Record<string, unknown>>;
   readonly props: Readonly<Record<string, unknown>>;
-  readonly held: readonly HeldPicture[];
+  readonly held: readonly HeldPictureItem[];
 }
 </script>
 
