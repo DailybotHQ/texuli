@@ -25,7 +25,7 @@ request itself is a message.
 2. **After a press.** A blueprint can keep the address of a picture in a
    variable that a button changes. The site learns which button was pressed.
 
-We saw both with the packed `@texuli/player@0.18.0` in Chromium: with a value
+We saw both with the packed `@texuli/player@0.18.0` in Chromium and WebKit: with a value
 of 70,000, the pictures for "over 40,000" and "over 60,000" were requested and
 the one for "over 80,000" was not.
 
@@ -68,6 +68,11 @@ Until then, either of these is enough for the first case:
   the browser request it.
 - After a press, the site learns that somebody pressed and which of its
   pictures were on screen.
+- A link still goes where the blueprint says, once a person presses it. A value
+  can decide which link shows, so a press on it can tell the site what that
+  value is. This includes the links in the text of a chat message kept in a
+  variable, which we tested. Such a message loads no picture, and a blueprint of
+  this version cannot join a value of the host to an address.
 
 `addressOrigins` closes the first and the third: every picture of a site that is
 not in the list waits, your own site included. With an empty list, nothing loads
