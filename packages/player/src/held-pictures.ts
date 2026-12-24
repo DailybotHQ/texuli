@@ -28,17 +28,36 @@ const MAX_DEPTH = 64;
 const LOADS =
   /(src|srcset|srcdark|poster|(avatar|image|img|photo|picture|thumb|thumbnail|icon|logo|cover|video|audio)ur[il])$/;
 
-/** Whether a member of a component loads by itself. Nodes of a workflow name their pictures freely. */
-function loads(id: string, key: string, value: string): boolean {
+/**
+ * Whether a member of a component loads by itself. A few names are a picture
+ * in some components only: the `avatar` of a quote, the `ref` of a picture in a
+ * document or a canvas, and any address in a node of a workflow.
+ */
+function loads(id: string, key: string, value: string, owner: unknown): boolean {
   const name = key.toLowerCase();
   if (LOADS.test(name)) return true;
+  if (key === 'avatar') return id.startsWith('blocks-') && !value.startsWith('avatar:');
+  // The `ref` of a page link or a component names something of the host.
+  if (key === 'ref' && id === 'document') return isBag(owner) && owner.type === 'media';
+  if (key === 'ref' && id === 'canvas') return /[:/\\]/.test(value);
   if (!id.startsWith('workflow') || /(href|url)$/.test(name)) return false;
   return /^\s*https?:\/\/\S+\s*$/i.test(value);
 }
 
+/** Every address in a value: a `srcset` holds several, read as a browser reads them. */
 function addressesOf(key: string, value: string): string[] {
   if (!key.toLowerCase().endsWith('srcset')) return [value];
-  return value.split(',').flatMap((part) => part.trim().split(/\s+/)[0] || []);
+  const found: string[] = [];
+  let rest = value;
+  for (;;) {
+    rest = rest.replace(/^[\s,]+/, '');
+    const url = /^\S+/.exec(rest)?.[0];
+    if (url === undefined) return found;
+    rest = rest.slice(url.length);
+    found.push(url.replace(/,+$/, ''));
+    // A comma right after the address ends the candidate; otherwise the next one does.
+    if (!url.endsWith(',')) rest = rest.includes(',') ? rest.slice(rest.indexOf(',')) : '';
+  }
 }
 
 /** The origin an address asks, `undefined` when it asks none (`data:`). */
@@ -135,20 +154,20 @@ export function heldPictures(
   policy: PicturePolicy
 ): readonly HeldPicture[] {
   const found: { address: string; at: readonly string[]; value: string }[] = [];
-  const walk = (value: unknown, at: readonly string[]) => {
+  const walk = (value: unknown, at: readonly string[], owner: unknown) => {
     if (at.length > MAX_DEPTH) return;
     if (typeof value === 'string') {
       // A list of addresses belongs to the name that holds it.
       const key = at.findLast((step) => !/^\d+$/.test(step)) ?? '';
-      if (loads(node.id, key, value)) {
+      if (loads(node.id, key, value, owner)) {
         for (const address of addressesOf(key, value)) found.push({ address, at, value });
       }
       return;
     }
     if (typeof value !== 'object' || value === null) return;
-    for (const [key, entry] of Object.entries(value)) walk(entry, [...at, key]);
+    for (const [key, entry] of Object.entries(value)) walk(entry, [...at, key], value);
   };
-  walk(node.props, []);
+  walk(node.props, [], undefined);
   if (found.length === 0) return [];
   const written = writtenNode(roots, node.path);
   const strict = policy.addressOrigins !== undefined;

@@ -190,6 +190,27 @@ describe('what is found', () => {
     expect(held('blocks-text', { href: `${FAR}/a` }, undefined, when)).toEqual([]);
   });
 
+  it('every address of a srcset, a picture of a document and one of a canvas', () => {
+    const near = ['https://images.example.com'];
+    const srcset = `${near[0]}/a.png 1x, ${FAR}/b.png 2x`;
+    expect(held('media-image', { srcset }, undefined, when, { addressOrigins: near })).toEqual([
+      `${FAR}/b.png`,
+    ]);
+    const sly = `${near[0]},x@evil.example/a.png 1x`;
+    expect(held('media-image', { srcset: sly }, undefined, when, { addressOrigins: near })).toEqual(
+      [sly.slice(0, -3)]
+    );
+    const doc = {
+      blocks: [
+        { type: 'media', ref: `${FAR}/c.png` },
+        { type: 'page-link', ref: 'page:intro' },
+      ],
+    };
+    expect(held('document', { doc }, undefined, when)).toEqual([`${FAR}/c.png`]);
+    const canvas = { shapes: [{ ref: `${FAR}/d.png` }, { ref: 'photo-1' }] };
+    expect(held('canvas', { canvas }, undefined, when)).toEqual([`${FAR}/d.png`]);
+  });
+
   it('nothing of the page itself, of the document itself or of the host', () => {
     expect(held('media-image', { src: '/a.png' }, undefined, when)).toEqual([]);
     expect(held('media-image', { src: 'data:image/png;base64,AAAA' }, undefined, when)).toEqual([]);
