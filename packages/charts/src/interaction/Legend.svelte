@@ -3,6 +3,7 @@ import { type SymbolType, symbolPath } from '../math/shapes/symbol.ts';
 import type { LegendItem } from './model.ts';
 import { seriesColor, toggleSeries } from './model.ts';
 import './interaction.css';
+import { safeMarkColor } from '../colors/safe.ts';
 
 let {
   items,
@@ -25,7 +26,7 @@ const visibleCount = $derived(ids.filter((id) => !hidden.has(id)).length);
   {#each items as item, i (item.id)}
     {@const shown = !hidden.has(item.id)}
     {@const locked = shown && visibleCount <= 1}
-    {@const swatch = item.color ?? seriesColor(i)}
+    {@const swatch = safeMarkColor(item.color) ?? seriesColor(i)}
     {@const symbol = item.symbol ?? 'circle'}
     <li>
       {#if onchange}

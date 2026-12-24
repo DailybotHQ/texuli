@@ -1,3 +1,4 @@
+import { safeMarkColor } from '../colors/safe.ts';
 import type { PlotPoint as InteractionPlotPoint, PlotSeries } from '../interaction/model.ts';
 import { extent, formatDate, linearScale, stack } from '../math/index.ts';
 import { type AreaPoint, areaPath, linePath } from '../math/shapes/line.ts';
@@ -328,7 +329,7 @@ export function toInteractionSeries(
     return {
       id: item.id,
       label: item.label,
-      color: item.color ?? `var(--chart-${(seriesIndex % 8) + 1})`,
+      color: safeMarkColor(item.color) ?? `var(--chart-${(seriesIndex % 8) + 1})`,
       points,
     };
   });

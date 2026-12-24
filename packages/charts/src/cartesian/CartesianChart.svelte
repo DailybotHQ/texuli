@@ -15,6 +15,7 @@ import {
   downsampleCanvasPoints,
   useCanvas,
 } from '../canvas/model.ts';
+import { safeMarkColor } from '../colors/safe.ts';
 import type { BrushRange, ChartFormatters, DomainPair, PlotSeries } from '../interaction/model.ts';
 import {
   bandScale,
@@ -257,7 +258,7 @@ const model = $derived.by(() => {
         return {
           id: item.id,
           color:
-            item.color ??
+            safeMarkColor(item.color) ??
             `var(--chart-${((originalIndex >= 0 ? originalIndex : sourceIndex) % 8) + 1})`,
           ...coords,
         };
@@ -293,7 +294,7 @@ const model = $derived.by(() => {
                 width: slot ? slot.width : markBand * 0.72,
                 height: Math.max(0, Math.abs(y1 - y0)),
                 color:
-                  item.color ??
+                  safeMarkColor(item.color) ??
                   `var(--chart-${((originalIndex >= 0 ? originalIndex : seriesIndex) % 8) + 1})`,
               },
             ];
@@ -312,7 +313,7 @@ const model = $derived.by(() => {
       id: item.id,
       label: item.label,
       color:
-        item.color ??
+        safeMarkColor(item.color) ??
         `var(--chart-${((originalIndex >= 0 ? originalIndex : seriesIndex) % 8) + 1})`,
       points: item.points.map((point: CartesianPoint) => {
         const index = keyIndex.get(point.x) ?? 0;
@@ -484,7 +485,7 @@ const model = $derived.by(() => {
     legendItems: series.map((item, index) => ({
       id: item.id,
       label: item.label,
-      color: item.color ?? `var(--chart-${(index % 8) + 1})`,
+      color: safeMarkColor(item.color) ?? `var(--chart-${(index % 8) + 1})`,
       symbol:
         kind === 'line'
           ? ('line' as const)

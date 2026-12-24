@@ -1,4 +1,5 @@
 <script lang="ts">
+import { safeMarkColor } from '../colors/safe.ts';
 import type { Rect } from '../math/types.ts';
 import type { RenderedAnnotation } from './model.ts';
 
@@ -21,7 +22,7 @@ let {
         x2={annotation.axis === 'x' ? annotation.position : plot.x + plot.width}
         y1={annotation.axis === 'y' ? annotation.position : plot.y}
         y2={annotation.axis === 'y' ? annotation.position : plot.y + plot.height}
-        stroke={annotation.color ?? 'var(--tx-chart-annotation, var(--tx-primary, currentColor))'}
+        stroke={safeMarkColor(annotation.color) ?? 'var(--tx-chart-annotation, var(--tx-primary, currentColor))'}
         class="tx-chart-annotation-line"
       >
         <title>{annotation.label}</title>
@@ -34,7 +35,7 @@ let {
         y={annotation.axis === 'y' ? annotation.start : plot.y}
         width={annotation.axis === 'x' ? annotation.end - annotation.start : plot.width}
         height={annotation.axis === 'y' ? annotation.end - annotation.start : plot.height}
-        fill={annotation.color ?? 'var(--tx-chart-annotation-fill, color-mix(in srgb, var(--tx-primary, Highlight) 14%, transparent))'}
+        fill={safeMarkColor(annotation.color) ?? 'var(--tx-chart-annotation-fill, color-mix(in srgb, var(--tx-primary, Highlight) 14%, transparent))'}
         class="tx-chart-annotation-band"
       >
         <title>{annotation.label}</title>
@@ -46,7 +47,7 @@ let {
         cx={annotation.x}
         cy={annotation.y}
         r="5"
-        fill={annotation.color ?? 'var(--tx-chart-annotation, var(--tx-primary, currentColor))'}
+        fill={safeMarkColor(annotation.color) ?? 'var(--tx-chart-annotation, var(--tx-primary, currentColor))'}
         class="tx-chart-annotation-point"
       >
         <title>{annotation.label}</title>

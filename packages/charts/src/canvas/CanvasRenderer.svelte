@@ -1,4 +1,5 @@
 <script lang="ts">
+import { safeMarkColor } from '../colors/safe.ts';
 import {
   type CanvasChartKind,
   type CanvasSeries,
@@ -30,10 +31,9 @@ function paint(): void {
 
   const computed = view?.getComputedStyle(canvas);
   const chartSeries = series.map((item, seriesIndex) => {
-    const [, name, fallback] = item.color.match(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/) ?? [];
-    const color = name
-      ? computed?.getPropertyValue(name).trim() || fallback || 'CanvasText'
-      : item.color;
+    const own = safeMarkColor(item.color) ?? `var(--tx-chart-${(seriesIndex % 8) + 1}, CanvasText)`;
+    const [, name, fallback] = own.match(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/) ?? [];
+    const color = name ? computed?.getPropertyValue(name).trim() || fallback || 'CanvasText' : own;
     const isBar =
       kind === 'bar' || kind === 'stacked-bar' || (kind === 'combo' && seriesIndex === 0);
     return {

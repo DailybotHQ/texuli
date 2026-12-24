@@ -1,8 +1,9 @@
 <script lang="ts">
 import type { Rect } from '../math/types.ts';
-import type { ChartCrosshair, PlotPoint, TooltipRow } from './model.ts';
+import { type ChartCrosshair, type PlotPoint, seriesColor, type TooltipRow } from './model.ts';
 import Tooltip from './Tooltip.svelte';
 import './interaction.css';
+import { safeMarkColor } from '../colors/safe.ts';
 
 let {
   point,
@@ -72,7 +73,7 @@ const horizontal = $derived(crosshair === 'xy' || (crosshair === 'x' && orientat
     cx={point.x}
     cy={point.y}
     r="4.5"
-    fill={color}
+    fill={safeMarkColor(color) ?? seriesColor(0)}
     class="tx-chart-hover-dot"
   />
   {#if activePoint && activePoint.y !== null}
@@ -95,7 +96,7 @@ const horizontal = $derived(crosshair === 'xy' || (crosshair === 'x' && orientat
       {#each rows as row (row.id)}
         <li class="tx-chart-tooltip__row" class:tx-chart-tooltip__row--current={row.current}>
           <span class="tx-chart-tooltip__label">
-            <span class="tx-chart-tooltip__swatch" style={`background-color: ${row.color}`}></span>
+            <span class="tx-chart-tooltip__swatch" style:background-color={safeMarkColor(row.color) ?? seriesColor(0)}></span>
             {row.label}
           </span>
           <span class="tx-chart-tooltip__value">{row.value}</span>
