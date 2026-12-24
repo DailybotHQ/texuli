@@ -1,12 +1,12 @@
 # Pictures and chart colors of an untrusted blueprint can tell another site what a value is
 
-**Status: draft. Not published, and the fix is not released.**
+**Status: published with `0.18.1`, the release that has the fix.**
 
 | | |
 | --- | --- |
 | Packages | `@texuli/player` (pictures) and `@texuli/charts` (colors), npm |
 | Affected | `0.18.0`, confirmed. Earlier versions were not tested; treat them as affected |
-| Fixed in | `0.18.1` of both packages, once it is released |
+| Fixed in | `0.18.1` of both packages |
 | Severity | Medium |
 | CVE | None requested |
 
@@ -57,7 +57,7 @@ somebody else wrote.
 
 ## What to do
 
-Update `@texuli/player` and `@texuli/charts` to `0.18.1` once it is released.
+Update `@texuli/player` and `@texuli/charts` to `0.18.1`.
 
 - A picture of another site waits for a press when a condition or a bound prop
   decides that it shows, or when its address is in a variable.

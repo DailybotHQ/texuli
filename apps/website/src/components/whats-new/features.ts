@@ -2,8 +2,8 @@
  * The features /whats-new/ showcases, grouped by the release that carries
  * them, each with its honest status, its packages, the page that shows it
  * in full and the kind of demo or preview the hub paints. Plain data, so
- * the page and its tests share one source. Releases: 0.6.0 to 0.18.0 are
- * published on npm, and 0.18.0 is `latest` (the release line in
+ * the page and its tests share one source. Releases: 0.6.0 to 0.18.1 are
+ * published on npm, and 0.18.1 is `latest` (the release line in
  * docs/RELEASE.md).
  */
 
@@ -28,6 +28,8 @@ export interface Release {
   readonly status: string;
   readonly published: boolean;
   readonly summary: string;
+  /** The security advisory of a patch in this line. */
+  readonly advisory?: string;
 }
 
 export const RELEASES: readonly Release[] = [
@@ -35,10 +37,12 @@ export const RELEASES: readonly Release[] = [
     id: '0.18.0',
     title: '0.18.0: Markdown and HTML, Texuli Emojis and four new Solutions',
     status:
-      'Published on npm as 0.18.0, the current release (pre-1.0), with @texuli/emojis published for the first time; the emoji art package @texuli/emoji-assets is in development and not published.',
+      'Published on npm as 0.18.0, with @texuli/emojis published for the first time; its patch 0.18.1, the current release (pre-1.0), is a security patch: hosts that show blueprints from others should update @texuli/player and @texuli/charts. The emoji art package @texuli/emoji-assets is in development and not published.',
     published: true,
     summary:
       'A CommonMark and GFM stack in @texuli/core with safe HTML, HTML to Markdown without a DOM and writers for nine chat formats; Texuli Emojis (no art is approved yet, so system emoji show by default); a block-type menu, emoji, paste and chat export in the editor; chat autocomplete and attachments; a form builder; FilterBar and MetricCard. The existing Markdown codecs read through the shared parser, which changes some edge cases. No export removed; blueprint spec stays 0.15.0.',
+    advisory:
+      'https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-picture-addresses.md',
   },
   {
     id: '0.17.0',

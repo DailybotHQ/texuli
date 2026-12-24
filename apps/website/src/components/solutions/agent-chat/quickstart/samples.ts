@@ -43,7 +43,7 @@ export function agentChatQuickstart(entry: SolutionEntry): SolutionQuickstartPro
   return {
     entry,
     title: 'Start with a thread',
-    install: { label: 'Install', language: 'bash', code: 'pnpm add @texuli/chat@0.18.0' },
+    install: { label: 'Install', language: 'bash', code: 'pnpm add @texuli/chat@0.18.1' },
     samples: [
       { label: 'Stream a reply', language: 'svelte', code: AGENT_CHAT_THREAD_SAMPLE },
       {

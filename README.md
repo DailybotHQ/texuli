@@ -41,7 +41,7 @@ Multiplatform twin), an MCP server and an agent skill.
 > **Status: in development, pre-1.0.** The screenshot above is the
 > texuli.com website, which deploys from `main` to Cloudflare Pages. The 27
 > published packages are released on npm in the 0.18 line,
-> every one at `0.18.0` (published by CI through npm trusted publishing with
+> every one at `0.18.1` (published by CI through npm trusted publishing with
 > provenance; `latest` points to it, and `next` is no longer maintained and
 > stays on `0.12.1`); `0.10.0` added design systems, the 0.11 line added the Protoyard
 > gaps G125–G136 and the Final Review fixes (square theme radii, password
@@ -80,7 +80,10 @@ Multiplatform twin), an MCP server and an agent skill.
 > `@texuli/core` with nine chat formats, Texuli Emojis (`@texuli/emojis`,
 > first published; components show system emoji, and the art package
 > `@texuli/emoji-assets` is not published), new editor, chat, forms and data
-> components, and behavior changes on Markdown edge cases. It is not a stable release:
+> components, and behavior changes on Markdown edge cases; `0.18.1` is a
+> security patch: hosts that show blueprints from others should update
+> `@texuli/player` and `@texuli/charts`
+> ([advisory](docs/advisories/2026-12-picture-addresses.md)). It is not a stable release:
 > under 0.x a new minor may contain breaking changes, and 1.0.0 will be
 > the first stable release.
 > The workspace packages stay `private: true` ([RELEASE](docs/RELEASE.md)).
@@ -238,7 +241,7 @@ every verified command.
 
 - **No stable release yet.** The 27 published packages are on npm in the
   0.18 line, a pre-1.0 release (`npm install texuli`; `latest` points to
-  `0.18.0`, and `next` is no longer maintained, see
+  `0.18.1`, and `next` is no longer maintained, see
   [RELEASE](docs/RELEASE.md#dist-tags)). Under 0.x a new minor (`0.18.0`) may contain breaking
   changes, so pin the exact version or use `^0.18.0`; 1.0.0 will be the
   first stable release.

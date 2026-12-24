@@ -1,4 +1,5 @@
 ---
+import { safeHref } from '@texuli/core/url-policy';
 import SiteIllustration from '../../components/landing/SiteIllustration.astro';
 /**
  * Simple public changelog for texuli.com (linked from the landing footer).
@@ -21,6 +22,11 @@ const entries = [
       'Chat: composer autocomplete for mentions, commands and emoji, stopped replies, ChatAttachment, and Markdown and emoji in message text. Forms: the visual FormBuilder (@texuli/forms/builder). Data: FilterBar and MetricCard.',
       'texuli.com: four new Solutions (Dashboards, Forms, Agent chat, Rich text editor) and the Markdown and emoji pages.',
       'No export removed; blueprint spec stays 0.15.0; a 0.x minor for the new packages and the Markdown behavior changes.',
+      {
+        text: '0.18.1 (security patch, 2026-12): hosts that show blueprints from others should update @texuli/player and @texuli/charts.',
+        href: 'https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-picture-addresses.md',
+        label: 'Read the security advisory',
+      },
     ],
   },
   {
@@ -231,7 +237,15 @@ const entries = [
         </h2>
         <ul>
           {entry.items.map((item) => (
-            <li>{item}</li>
+            <li>
+              {typeof item === 'string' ? (
+                item
+              ) : (
+                <>
+                  {item.text} <a href={safeHref(item.href, 'developer')}>{item.label}</a>.
+                </>
+              )}
+            </li>
           ))}
         </ul>
       </section>

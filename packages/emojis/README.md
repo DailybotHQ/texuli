@@ -1,6 +1,6 @@
 # @texuli/emojis
 
-> **Status: in development (pre-1.0).** On npm as `0.18.0`, first published in
+> **Status: in development (pre-1.0).** On npm as `0.18.1`, first published in
 > `0.18.0`, with provenance (ADR-035). Under 0.x a new minor (`0.18.0`) may
 > contain breaking changes, so pin the exact version or use `^0.18.0`,
 > which accepts only 0.18.x.

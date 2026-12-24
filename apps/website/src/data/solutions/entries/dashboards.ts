@@ -7,7 +7,7 @@ export const dashboards: SolutionEntry = {
   status: 'in development',
   tagline: 'KPI boards people arrange, from the keyboard too.',
   summary:
-    'A responsive widget grid with pointer and keyboard layout controls. The dashboard grid, FilterBar and MetricCard are in @texuli/data@0.18.0 (FilterBar and MetricCard since 0.18.0), in development.',
+    'A responsive widget grid with pointer and keyboard layout controls. The dashboard grid, FilterBar and MetricCard are in @texuli/data@0.18.1 (FilterBar and MetricCard since 0.18.0), in development.',
   route: '/solutions/dashboards/',
   docs: '/guides/solutions/dashboards/',
   packages: [

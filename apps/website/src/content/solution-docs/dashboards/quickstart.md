@@ -1,9 +1,9 @@
 ## Install
 
-Install `@texuli/data@0.18.0` for the published dashboard grid. Svelte 5 is a peer dependency. Import `@texuli/tokens/base.css` once, then import the dashboard subpath where the view is used.
+Install `@texuli/data@0.18.1` for the published dashboard grid. Svelte 5 is a peer dependency. Import `@texuli/tokens/base.css` once, then import the dashboard subpath where the view is used.
 
 ```bash
-npm install @texuli/data@0.18.0
+npm install @texuli/data@0.18.1
 ```
 
 ## Render a board
