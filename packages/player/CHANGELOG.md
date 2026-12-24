@@ -4,7 +4,7 @@ Generated from `docs/RELEASE.md` by `scripts/package-changelogs.ts`. Do not edit
 
 ## 0.18.1
 
-A security patch, **prepared and not released**. The package code change is in
+A security patch with one more fix, **prepared and not released**. The package code change is in
 `@texuli/player`; the blueprint spec stays `0.15.0`. No export was removed.
 See [the advisory](https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-picture-addresses.md).
 
@@ -24,6 +24,11 @@ browser asked for it at once, and that request told the other site the answer.
 - **Unchanged:** a written picture that nothing decides, a picture on a later
   step of a flow, a picture of the page's own site, a value the host gives
   through `$data` or `$source`, and every `developer` blueprint.
+
+**Focus stays in the player with Svelte 5.63 (`@texuli/player`).** When an
+update removed the focused control, focus fell to the page, because this Svelte
+removes the old branch later than 5.57.2 did. The player now looks again once
+the update is applied.
 
 ## 0.18.0
 

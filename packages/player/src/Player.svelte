@@ -1603,10 +1603,7 @@ $effect(() => {
 
 // A repaint that removes the focused node (a refused update, a failed node)
 // would drop focus to the page; keep it in the player instead.
-$effect(() => {
-  void paintNodes;
-  void shownStatus;
-  void playerState?.surface;
+function rescueFocus(): void {
   const element = root;
   if (!element || !lastFocused || lastFocused.isConnected) return;
   const focused = element.ownerDocument.activeElement;
@@ -1619,6 +1616,15 @@ $effect(() => {
   );
   focusedFrames = [];
   (frame ?? element.querySelector<HTMLElement>('.tx-player__notice') ?? labelElement)?.focus();
+}
+$effect(() => {
+  void paintNodes;
+  void shownStatus;
+  void playerState?.surface;
+  untrack(rescueFocus);
+  // Svelte 5.63 (not 5.57.2) runs this effect before the old branch leaves the
+  // document; look again once the update is applied.
+  if (lastFocused?.isConnected) void tick().then(rescueFocus);
 });
 
 $effect(() => {
