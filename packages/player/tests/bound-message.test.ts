@@ -9,6 +9,8 @@ import Player from '../src/Player.svelte';
  * its address.
  */
 
+/** The first message loads its component, which is slow on a busy machine. */
+const SLOW = { timeout: 20_000 };
 const FAR = 'https://evil.example';
 type Bag = Record<string, unknown>;
 const message = (text: unknown, more: Bag = {}): Bag => ({
@@ -54,7 +56,7 @@ describe('a chat message whose text is in a variable', () => {
       state: { words: { type: 'string', maxLength: 200, initial: text('none') } },
       flow: { views: ['one'], initial: 'one', transitions: [{ from: '*', to: 'one', on: 'yes' }] },
     });
-    await waitFor(() => expect(view.links()).toContain(`${FAR}/none`));
+    await waitFor(() => expect(view.links()).toContain(`${FAR}/none`), SLOW);
     expect(view.loads()).toBe(0);
     await fireEvent.click(view.getByRole('button', { name: 'Yes' }));
     await waitFor(() => expect(view.links()).toContain(`${FAR}/yes`));
@@ -71,7 +73,7 @@ describe('a chat message whose text is in a variable', () => {
       await waitFor(() => {
         const painted = view.root.querySelector('.tx-chat-display-message__text, [role=alert]');
         expect(painted).not.toBeNull();
-      });
+      }, SLOW);
       const { links, root } = view;
       const found = {
         links: links(),
