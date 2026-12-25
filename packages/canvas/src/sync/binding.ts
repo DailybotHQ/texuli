@@ -315,10 +315,11 @@ export function commitCanvas(
       ...next.connectors.map((connector) => connector.id),
     ]);
     const hidden = (id: string) => previous !== undefined && !seen.has(id);
-    // An ungrouped container goes, but its shapes stay: so do those the writer cannot see.
-    for (const { shape } of before) {
+    // A group goes when nobody sees anything in it, and an ungrouped frame leaves its shapes:
+    // what the writer cannot see moves out first (from the inside out). A removed frame takes all.
+    for (const { shape } of before.reverse()) {
       if (keep.has(shape.id) || !isContainer(shape)) continue;
-      if (!shape.children.some((child) => keep.has(child.id))) continue;
+      if (shape.type === 'frame' && !shape.children.some((child) => keep.has(child.id))) continue;
       const parent = replica.node(shape.id)?.parent;
       if (!parent || !replica.attached(shape.id)) continue;
       for (const id of replica.children(shape.id).filter(hidden))

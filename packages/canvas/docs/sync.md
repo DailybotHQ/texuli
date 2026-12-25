@@ -48,7 +48,8 @@ projection that `next` was made from as a third argument, and only what that
 projection had can be removed; without it, everything that `next` does not hold
 is removed. `CanvasSync` always passes it: a person whose canvas cannot show a
 picture of another tier, or a shape of a newer version, never removes it by
-editing. It goes only with a frame or a group that this person removes.
+editing. It goes only with a frame that this person removes; from a group it
+moves out.
 
 ## Sessions
 

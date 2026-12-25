@@ -16,6 +16,7 @@ import {
   indexShapes,
   moveOps,
   reorderOps,
+  reparentOps,
   ungroupOps,
 } from '../src/model/index.ts';
 import {
@@ -143,20 +144,31 @@ describe('what a canvas session cannot show', () => {
     });
   });
 
-  it('stays when this person ungroups what holds it, and goes with a group that is removed', () => {
-    const grouped = () => {
+  it('stays when the group that holds it goes, and goes with a frame that is removed', () => {
+    const inside = (type: 'group' | 'frame') => {
       const all = pair();
-      expect(all.ada.apply(groupOps(all.ada.canvas, ['a', 'b'], 'g')).ok).toBe(true);
+      if (type === 'group')
+        expect(all.ada.apply(groupOps(all.ada.canvas, ['a', 'b'], 'g')).ok).toBe(true);
+      else {
+        add(all.ada, { ...rect('g'), type: 'frame', width: 400, children: [] } as CanvasShape, 0);
+        expect(all.ada.apply(reparentOps(all.ada.canvas, ['a', 'b'], 'g')).ok).toBe(true);
+      }
       add(all.ada, picture, 1, 'g');
       all.exchange();
       return all;
     };
-    const kept = grouped();
+    const kept = inside('group');
     expect(kept.lin.apply(ungroupOps(kept.lin.canvas, 'g')).ok).toBe(true);
     kept.exchange();
     expect(ids(kept.ada).sort()).toEqual(['a', 'b', 'pic']);
 
-    const gone = grouped();
+    const emptied = inside('group');
+    expect(emptied.lin.apply(deleteOps(emptied.lin.canvas, ['a'])).ok).toBe(true);
+    expect(emptied.lin.apply(deleteOps(emptied.lin.canvas, ['b'])).ok).toBe(true);
+    emptied.exchange();
+    expect(ids(emptied.ada)).toEqual(['pic']);
+
+    const gone = inside('frame');
     expect(gone.lin.apply(deleteOps(gone.lin.canvas, ['g'])).ok).toBe(true);
     gone.exchange();
     expect(ids(gone.ada)).toEqual([]);
@@ -190,8 +202,11 @@ describe('what a canvas session cannot show', () => {
     const { ada, lin, exchange } = pair();
     add(ada, { ...picture, id: 's-3' } as CanvasShape);
     exchange();
-    const refused = lin.apply([{ op: 'add', shape: rect('s-3'), parent: null }]);
-    expect(refused).toMatchObject({ ok: false, error: { code: 'duplicate-id' } });
+    const refused = lin.apply([
+      ...moveOps(lin.canvas, ['a'], { x: 8, y: 0 }),
+      { op: 'add', shape: rect('s-3'), parent: null },
+    ]);
+    expect(refused).toMatchObject({ ok: false, error: { code: 'duplicate-id', index: 1 } });
     expect(lin.commit({ ...lin.canvas, shapes: [...lin.canvas.shapes, rect('s-3')] })).toBe(false);
     // The editor takes an id that nobody holds.
     expect(

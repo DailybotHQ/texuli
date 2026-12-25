@@ -137,11 +137,11 @@ export class CanvasSync {
     const result = applyCanvasOps(this.#canvas, ops, { trust: this.trust });
     if (!result.ok || ops.length === 0) return result;
     const taken = this.#takenId(result.doc);
-    if (taken !== null)
-      return {
-        ok: false,
-        error: { code: 'duplicate-id', message: `The id "${taken}" is already used.` },
-      };
+    if (taken !== null) {
+      const index = ops.findIndex((op) => JSON.stringify(op).includes(JSON.stringify(taken)));
+      const message = `The id "${taken}" is already used.`;
+      return { ok: false, error: { code: 'duplicate-id', message, index: Math.max(0, index) } };
+    }
     commitCanvas(this.replica, result.doc, this.#canvas);
     return result;
   }
