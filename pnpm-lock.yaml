@@ -733,6 +733,12 @@ importers:
 
   tests/fixtures/app:
     dependencies:
+      '@texuli/canvas':
+        specifier: workspace:*
+        version: link:../../../packages/canvas
+      '@texuli/chat':
+        specifier: workspace:*
+        version: link:../../../packages/chat
       '@texuli/core':
         specifier: workspace:*
         version: link:../../../packages/core
@@ -742,6 +748,9 @@ importers:
       '@texuli/examples':
         specifier: workspace:*
         version: link:../../../packages/examples
+      '@texuli/forms':
+        specifier: workspace:*
+        version: link:../../../packages/forms
       '@texuli/primitives':
         specifier: workspace:*
         version: link:../../../packages/primitives
