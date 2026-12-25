@@ -5,7 +5,8 @@ import { mount } from 'svelte';
 
 /*
  * tests/e2e/canvas.spec.ts: the canvas editor over a fictional retro board
- * (`?mode=dark` paints the dark theme). `window.txCanvas` reads the canvas
+ * (`?mode=dark` paints the dark theme, `?pair` two people on one shared
+ * canvas: canvas-pair.spec.ts). `window.txCanvas` reads the canvas
  * and runs the exports.
  */
 
@@ -17,5 +18,7 @@ applyTheme(document.documentElement, {
 
 const target = document.getElementById('canvas-app');
 if (!target) throw new Error('missing #canvas-app');
-const { default: CanvasFixture } = await import('./CanvasFixture.svelte');
-mount(CanvasFixture, { target });
+const { default: Fixture } = params.has('pair')
+  ? await import('./CanvasPairFixture.svelte')
+  : await import('./CanvasFixture.svelte');
+mount(Fixture, { target });
