@@ -21,9 +21,18 @@ let schema = $state<FormSchema>({ title: 'Event sign-up', fields: [] });
 <FormBuilder {schema} onChange={(next) => (schema = next)} />
 ```
 
-The builder edits one flat field list. A schema with sections or steps is
-read flat (`builderFields`), and `onChange` emits a flat schema. The
-preview validates with the `developer` tier, and nothing the author types
+The builder edits the title and one flat field list. Everything else in the
+schema (the description, the submit label, the rules, members it does not
+know) comes back in `onChange` as it was, and so does what the inspector does
+not show in a field.
+
+**A form with steps or sections loses them: open a form with steps in
+`FormBuilder` and, at the first edit, it gives back one without.** The fields
+stay, in one list (`builderFields`); the titles, descriptions and conditions of
+the steps and sections go. Do not save its result over such a form.
+
+`title` and the fields are read once: to open another form, mount a new builder
+(`{#key id}`). The preview validates with the `developer` tier, and nothing the author types
 is rendered as markup. Password, OTP, file and custom fields are not in
 the palette.
 
@@ -36,7 +45,7 @@ the palette.
 | `builderFields` | Reads the editable field list from a schema, flattening sections and steps. |
 | `createBuilderField` | Makes a minimal valid field for a palette type with a unique name; `null` for an unknown type or past 200 fields. |
 | `reorderBuilderFields` | Moves a field to a final index; invalid ids or indices return the list unchanged. |
-| `withBuilderFields` | Writes an edited field list back into a schema, keeping its title, description, submit label and rules. |
+| `withBuilderFields` | Writes an edited field list back into a schema, keeping every other member; `sections` and `steps` go. |
 
 ## Accessibility
 

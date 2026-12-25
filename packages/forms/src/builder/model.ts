@@ -44,15 +44,14 @@ export function createBuilderField(
   return field as unknown as BuilderField;
 }
 
-/** Replace the top-level fields with the builder's edited order and values. */
+/**
+ * Replace the fields with the builder's edited order and values. Every other
+ * member of the schema stays as it is, members this version does not know
+ * included; `sections` and `steps` go, because the result is one flat list.
+ */
 export function withBuilderFields(schema: FormSchema, fields: readonly FormField[]): FormSchema {
-  return {
-    title: schema.title,
-    ...(schema.description ? { description: schema.description } : {}),
-    ...(schema.submitLabel ? { submitLabel: schema.submitLabel } : {}),
-    ...(schema.rules ? { rules: schema.rules } : {}),
-    fields,
-  };
+  const { sections: _sections, steps: _steps, ...rest } = schema;
+  return { ...rest, fields };
 }
 
 /** Move an item to a final index; invalid indices and ids leave the list intact. */

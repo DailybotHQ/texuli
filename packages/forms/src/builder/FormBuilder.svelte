@@ -7,6 +7,7 @@ import {
   FORM_FORMATS,
   type FormField,
   type FormFieldType,
+  type FormOption,
   type FormSchema,
 } from '../model/types.ts';
 import SchemaForm from '../view/SchemaForm.svelte';
@@ -38,7 +39,8 @@ let controller: SortableController = createSortable({
     announcement = message;
   },
 });
-let formSchema = $derived(withBuilderFields({ title, fields }, fields));
+// The host's schema with what is edited here over it: the rest goes back untouched.
+let formSchema = $derived(withBuilderFields({ ...initialSchema, title }, fields));
 let validation = $derived(validateFormSchema(formSchema, { tier: 'developer' }));
 let schemaJson = $derived(JSON.stringify(formSchema, null, 2));
 let current = $derived(fields.find((field) => field.name === selected));
@@ -46,9 +48,8 @@ let current = $derived(fields.find((field) => field.name === selected));
 function sync(next: readonly FormField[]) {
   fields = next;
   if (!next.some((field) => field.name === selected)) selected = next[0]?.name ?? '';
-  const schema = withBuilderFields({ title, fields: next }, next);
   controller.setContainers([{ id: 'fields', items: next.map((field) => field.name) }]);
-  onChange?.(schema);
+  onChange?.(formSchema);
 }
 function addField(type: FormFieldType) {
   const field = createBuilderField(type, fields);
@@ -119,14 +120,19 @@ function keyboardReorder(name: string, event: KeyboardEvent) {
 function optionLines(field: FormField): string {
   return (field.options ?? []).map((option) => `${option.value}|${option.label}`).join('\n');
 }
+/** Every option seen, by field and value: a line holds only its value and label. */
+const seenOptions = new Map<string, FormOption>();
+const optionKey = (field: FormField, value: string) => JSON.stringify([field.name, value]);
 function setOptions(field: FormField, value: string) {
+  for (const option of field.options ?? []) seenOptions.set(optionKey(field, option.value), option);
   const options = value
     .split('\n')
     .slice(0, 200)
     .flatMap((line) => {
       const [optionValue, ...labelParts] = line.split('|');
       const label = labelParts.join('|').trim();
-      return optionValue?.trim() && label ? [{ value: optionValue.trim(), label }] : [];
+      const id = optionValue?.trim();
+      return id && label ? [{ ...seenOptions.get(optionKey(field, id)), value: id, label }] : [];
     });
   update(field.name, { options });
 }
@@ -177,7 +183,8 @@ function setOptions(field: FormField, value: string) {
         <label>Show condition <small>Expression JSON</small><textarea rows="3" value={JSON.stringify(current.when?.show ?? '')} oninput={(event) => {
           const raw = event.currentTarget.value.trim();
           if (!raw || raw === '""') {
-            update(current!.name, { when: undefined });
+            const { show: _show, ...rest } = current!.when ?? {};
+            update(current!.name, { when: Object.keys(rest).length > 0 ? rest : undefined });
             return;
           }
           try { const show = JSON.parse(raw) as NonNullable<FormField['when']>['show']; update(current!.name, { when: { ...current!.when, show } }); } catch { /* Keep the current valid schema while the expression is incomplete. */ }
