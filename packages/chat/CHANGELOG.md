@@ -32,8 +32,14 @@ the server.
   `action` alone the browser still sends with `GET`: add `method="post"`.
 - In a native `<dialog>` that is open before the script has loaded, Enter closes
   that dialog.
+- If you count on the browser to send a form that has neither `action` nor
+  `method`, for example a search without scripts, a call of `form.submit()` or a
+  button with `formaction`, set `method="get"` on it now. It then works as
+  before.
 - **What to do:** look for the names of your fields in the addresses of your
   server log, and change passwords that are there.
+
+See [the advisory](https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-form-fields-in-the-address.md).
 
 ## 0.18.0
 

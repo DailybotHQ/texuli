@@ -34,7 +34,9 @@ development beyond `0.18.1`; installs use the 0.18 line (`^0.18.0`).
 was typed into the address of the page. Shared documents and canvases
 could delete content of other people for everyone, and `FormBuilder` could
 delete parts of a form; they no longer do. A number field without
-decimals no longer reads a typed `12.500` as 12.5. In the `untrusted` tier, a picture of another
+decimals no longer reads a typed `12.500` as 12.5. A form that a server printed no
+longer puts its fields into the address of the page when a person sends it before its script
+is there ([advisory](advisories/2026-12-form-fields-in-the-address.md)). In the `untrusted` tier, a picture of another
 site waits for a press when a value decides that it shows or its address
 is in a variable, and a chart color is only a color (see "0.18.1" below
 and [the advisory](advisories/2026-12-picture-addresses.md)). `^0.18.0`
@@ -227,8 +229,14 @@ the server.
   `action` alone the browser still sends with `GET`: add `method="post"`.
 - In a native `<dialog>` that is open before the script has loaded, Enter closes
   that dialog.
+- If you count on the browser to send a form that has neither `action` nor
+  `method`, for example a search without scripts, a call of `form.submit()` or a
+  button with `formaction`, set `method="get"` on it now. It then works as
+  before.
 - **What to do:** look for the names of your fields in the addresses of your
   server log, and change passwords that are there.
+
+See [the advisory](advisories/2026-12-form-fields-in-the-address.md).
 
 **A chart color is only a color (`@texuli/charts`).** An untrusted blueprint
 could write an address in the color of a series or a point, or more styles for

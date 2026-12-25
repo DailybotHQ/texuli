@@ -99,6 +99,11 @@ press when a value decides that it shows or its address is in a variable,
 affected, and what the fix does not cover, is in
 [the advisory](advisories/2026-12-picture-addresses.md).
 
+A form that a server prints says `method="dialog"` unless the host gives an
+`action` or a `method`, so that a person who sends it before its script is there
+does not put the fields into the address of the page. See
+[the advisory](advisories/2026-12-form-fields-in-the-address.md).
+
 ### 2. Blocks untrusted-input guard (`@texuli/blocks`)
 
 | | |
