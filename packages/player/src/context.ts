@@ -2,6 +2,7 @@ import type { RenderTier } from '@texuli/catalog/render/renderer';
 import { getContext, type Snippet, setContext } from 'svelte';
 import type { ActionStatus } from './actions.ts';
 import type { FormPlayerHost } from './form-host.ts';
+import type { HeldPicture } from './held-pictures.ts';
 import { DEFAULT_PLAYER_LABELS, type PlayerLabels } from './labels.ts';
 import type { SheetPlayerHost } from './sheet-host.ts';
 import type { EventDetail } from './state/reducers.ts';
@@ -13,6 +14,7 @@ const REGIONS = Symbol('tx-player-host-regions');
 
 const FLOW = Symbol('tx-player-flow');
 const ACTIONS = Symbol('tx-player-actions');
+const PICTURES = Symbol('tx-player-pictures');
 const LANDMARKS = Symbol('tx-player-landmarks');
 
 /** Share the resolved chrome labels with every node under one player. */
@@ -23,6 +25,24 @@ export function setPlayerLabels(get: () => PlayerLabels): void {
 /** The labels of the enclosing player, or the defaults outside one. */
 export function getPlayerLabels(): () => PlayerLabels {
   return getContext<(() => PlayerLabels) | undefined>(LABELS) ?? (() => DEFAULT_PLAYER_LABELS);
+}
+
+/** The pictures of other sites that a person asked to see, and those that wait on screen. */
+export interface PlayerPictures {
+  granted(address: string): boolean;
+  /** What `owner` paints as waiting now; an empty list when it is gone. */
+  show(owner: object, held: readonly HeldPicture[]): void;
+  /** Allow the addresses of one site that wait on screen now, and no later one. */
+  grant(origin: string): void;
+}
+
+export function setPlayerPictures(pictures: PlayerPictures): void {
+  setContext(PICTURES, pictures);
+}
+
+/** The enclosing player's pictures, or `null` outside one (they then stay waiting). */
+export function getPlayerPictures(): PlayerPictures | null {
+  return getContext<PlayerPictures | undefined>(PICTURES) ?? null;
 }
 
 /** What a state-only control may do: read and write declared local state, nothing else. */

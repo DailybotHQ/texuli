@@ -32,7 +32,7 @@ export function editorQuickstart(entry: SolutionEntry): SolutionQuickstartProps 
   return {
     entry,
     title: 'Start with the editor',
-    install: { label: 'Install', language: 'bash', code: 'pnpm add @texuli/editor@0.18.0' },
+    install: { label: 'Install', language: 'bash', code: 'pnpm add @texuli/editor@0.18.1' },
     samples: [
       { label: 'Markdown in and out', language: 'svelte', code: EDITOR_BASIC_SAMPLE },
       {

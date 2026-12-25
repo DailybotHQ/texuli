@@ -41,7 +41,15 @@ that produce it (one transaction: one undo step, one batch).
 `projectCanvas(replica, { trust })` reads it back as a canvas that always
 passes `validateCanvas`: remote values that fail the schema drop the shape
 or connector they sit on (and empty groups go), deterministically, so every
-converged replica projects the same canvas.
+converged replica projects the same canvas at the same `trust` and version.
+
+What a projection leaves out stays in the replica. Give `commitCanvas` the
+projection that `next` was made from as a third argument, and only what that
+projection had can be removed; without it, everything that `next` does not hold
+is removed. `CanvasSync` always passes it: a person whose canvas cannot show a
+picture of another tier, or a shape of a newer version, never removes it by
+editing. It goes only with a frame that this person removes; from a group it
+moves out.
 
 ## Sessions
 
@@ -54,7 +62,10 @@ starts merge as one and are no one's undo step), `trust` and `undoLimit`.
 
 - `canvas` is the projection; `apply(ops)` applies canvas operations to it
   and commits the result as one undo step; `commit(next)` commits a whole
-  canvas.
+  canvas. Both refuse a new id that something the session cannot show holds
+  (`duplicate-id`, and `false`). Ids of new shapes must be unique across
+  people, not only on this canvas (`createIdFactory` alone is not):
+  `CanvasEditor` adds the replica id to them.
 - `undo()` and `redo()` are the CRDT's selective undo: they emit new
   operations and never rewind other replicas' edits. `canUndo`, `canRedo`.
 - `receive(batch)` integrates a remote batch (validated by the sync core);

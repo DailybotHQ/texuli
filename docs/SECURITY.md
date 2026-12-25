@@ -87,6 +87,23 @@ written URL are one string; `packages/core/tests/markup.test.ts` covers
 both serializers at both tiers. Any new writer that transforms a URL after
 the policy check must check the transformed value instead.
 
+**A request is a message too (fixed in `0.18.1`).** An address that passes
+the policy still tells its site that somebody asked for it. Before
+`0.18.1`, an untrusted blueprint could make that request depend on a value
+the host gives or on a press, through a picture or through a chart color. In the
+`untrusted` tier, `@texuli/player` now holds a picture of another site for a
+press when a value decides that it shows or its address is in a variable,
+`addressOrigins` lists the origins that load by themselves, and
+`@texuli/charts` ignores a color that could name an address, in every tier
+(a gradient or a pattern of the page, `url(#name)`, still works). Who is
+affected, and what the fix does not cover, is in
+[the advisory](advisories/2026-12-picture-addresses.md).
+
+A form that a server prints says `method="dialog"` unless the host gives an
+`action` or a `method`, so that a person who sends it before its script is there
+does not put the fields into the address of the page. See
+[the advisory](advisories/2026-12-form-fields-in-the-address.md).
+
 ### 2. Blocks untrusted-input guard (`@texuli/blocks`)
 
 | | |

@@ -117,6 +117,7 @@ function handleInput(event: Event & { currentTarget: EventTarget & HTMLFormEleme
 }
 </script>
 
+<!-- Without its script, a form with no method sends its named fields in the address of the page. -->
 <form
   bind:this={formEl}
   class={classes}
@@ -125,6 +126,7 @@ function handleInput(event: Event & { currentTarget: EventTarget & HTMLFormEleme
   novalidate={noValidate || undefined}
   onsubmit={handleSubmit}
   {...rest}
+  method={rest.method ?? (rest.action == null ? 'dialog' : undefined)}
   oninput={handleInput}
   {@attach bindRef}
  data-tx-component="form">

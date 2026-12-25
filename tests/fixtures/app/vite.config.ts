@@ -25,6 +25,7 @@ export default defineConfig({
   resolve: {
     alias: [
       ...exportAliases('@texuli/charts', 'charts'),
+      ...exportAliases('@texuli/chat', 'chat'),
       ...exportAliases('@texuli/player', 'player'),
       ...exportAliases('@texuli/media', 'media'),
       ...exportAliases('@texuli/pages', 'pages'),

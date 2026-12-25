@@ -206,6 +206,12 @@ function setProps(replica: Replica, id: string, desired: Record<string, unknown>
   for (const key of Object.keys(current)) if (!(key in desired)) replica.setProp(id, key, null);
 }
 
+/** The metadata and the grid as the root properties hold them. */
+const metaOf = (doc: CanvasDocument): Record<string, unknown> => ({
+  ...(doc.meta ?? {}),
+  ...(doc.grid === undefined ? {} : { grid: doc.grid }),
+});
+
 /** Change a text field with one insert and one delete around the common prefix and suffix (code points). */
 function setText(replica: Replica, id: string, next: string): void {
   const before = Array.from(replica.text(id, TEXT_FIELD));
@@ -239,16 +245,24 @@ function fieldsOf(item: Record<string, unknown>): {
   return { props, text };
 }
 
-/** Place `ids` in order under `parent`, creating, reviving or moving nodes; remove leftovers not kept elsewhere. */
+/**
+ * Place `ids` in order under `parent`, creating, reviving or moving nodes;
+ * remove leftovers not kept elsewhere. A `hidden` leftover stays where it is:
+ * the writer never saw it, so its absence is no removal.
+ */
 function placeChildren(
   replica: Replica,
   parent: string,
   items: { id: string; type: string; item: Record<string, unknown> }[],
-  keep: ReadonlySet<string>
+  keep: ReadonlySet<string>,
+  hidden: (id: string) => boolean
 ): void {
   // The parent's children as they change, so each step is a lookup, not a fresh read.
   const current = replica.children(parent);
-  for (const [index, { id, type, item }] of items.entries()) {
+  let index = -1;
+  for (const { id, type, item } of items) {
+    index += 1;
+    while (index < current.length && hidden(current[index] as string)) index += 1;
     const node = replica.node(id);
     if (!node) {
       const { props, text } = fieldsOf(item);
@@ -266,24 +280,51 @@ function placeChildren(
     }
   }
   const wanted = new Set(items.map((entry) => entry.id));
-  for (const id of current) if (!wanted.has(id) && !keep.has(id)) replica.removeNode(id);
+  for (const id of current)
+    if (!wanted.has(id) && !keep.has(id) && !hidden(id)) replica.removeNode(id);
 }
 
 /**
  * Write `next` into the replica as the edits that turn the current state
  * into it (one transaction: one undo step and one batch). `next` must be a
  * valid canvas.
+ *
+ * Pass `previous`, the projection that `next` was made from: a projection
+ * leaves out what it cannot read (a picture of another URL tier, a shape of a
+ * newer version), and only what `previous` had can be removed. Without it,
+ * everything that `next` does not hold is removed.
  */
-export function commitCanvas(replica: Replica, next: CanvasDocument): void {
+export function commitCanvas(
+  replica: Replica,
+  next: CanvasDocument,
+  previous?: CanvasDocument
+): void {
   replica.transact(() => {
-    const root = replica.node(ROOT)?.props ?? {};
-    const meta: Record<string, unknown> = { ...(next.meta ?? {}) };
-    if (next.grid !== undefined) meta.grid = next.grid;
+    const root = previous ? metaOf(previous) : (replica.node(ROOT)?.props ?? {});
+    const meta = metaOf(next);
     for (const key of META_KEYS)
       if (!same(root[key], meta[key])) replica.setProp(ROOT, key, (meta[key] ?? null) as SyncJson);
 
     const entries = walkShapes(next);
     const keep = new Set(entries.map((entry) => entry.shape.id));
+    const before = previous ? walkShapes(previous) : [];
+    const seen = new Set([
+      ...before.map((entry) => entry.shape.id),
+      ...(previous?.connectors ?? []).map((connector) => connector.id),
+      ...keep,
+      ...next.connectors.map((connector) => connector.id),
+    ]);
+    const hidden = (id: string) => previous !== undefined && !seen.has(id);
+    // A group goes when nobody sees anything in it, and an ungrouped frame leaves its shapes:
+    // what the writer cannot see moves out first (from the inside out). A removed frame takes all.
+    for (const { shape } of before.reverse()) {
+      if (keep.has(shape.id) || !isContainer(shape)) continue;
+      if (shape.type === 'frame' && !shape.children.some((child) => keep.has(child.id))) continue;
+      const parent = replica.node(shape.id)?.parent;
+      if (!parent || !replica.attached(shape.id)) continue;
+      for (const id of replica.children(shape.id).filter(hidden))
+        replica.moveNode(id, parent, replica.children(parent).indexOf(shape.id));
+    }
     const lists: { parent: string; shapes: CanvasShape[] }[] = [
       { parent: ROOT, shapes: next.shapes },
     ];
@@ -297,7 +338,8 @@ export function commitCanvas(replica: Replica, next: CanvasDocument): void {
           type: shape.type,
           item: shape as unknown as Record<string, unknown>,
         })),
-        keep
+        keep,
+        hidden
       );
       for (const shape of shapes)
         if (isContainer(shape)) lists.push({ parent: shape.id, shapes: shape.children });
@@ -318,7 +360,8 @@ export function commitCanvas(replica: Replica, next: CanvasDocument): void {
         type: 'connector',
         item: { ...connector } as unknown as Record<string, unknown>,
       })),
-      new Set()
+      new Set(),
+      hidden
     );
     for (const connector of next.connectors) {
       const { props, text } = fieldsOf({ ...connector, type: 'connector' } as unknown as Record<

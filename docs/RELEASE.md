@@ -12,22 +12,37 @@ when a publish lands (published) or a new version opens (in development). -->
 Release line: published `0.18`
 
 All 27 published packages are on npm in the 0.18 line, every one at
-`0.18.0`, every internal `@texuli/*` pin exactly `0.18.0`. The blueprint
-spec in `@texuli/spec@0.18.0` is `0.15.0` (the `data-virtual-list`
+`0.18.1`, every internal `@texuli/*` pin exactly `0.18.1`. The blueprint
+spec in `@texuli/spec@0.18.1` is `0.15.0` (the `data-virtual-list`
 `mode`, `selectable` and `surface` props in the catalog),
 and the remote MCP server at `https://texuli.com/mcp` is live with the site.
-The publish workflow publishes from `main` after the merge of the
-`0.18.0` release, through npm trusted publishing (OIDC, no stored token),
+The publish workflow publishes from `main` after the merge of
+`release/0.18.1`, through npm trusted publishing (OIDC, no stored token),
 from the verified tarballs with signed provenance, and moves the `latest`
-dist-tag to `0.18.0`, so a bare `npm install texuli` or `pnpm add texuli`
+dist-tag to `0.18.1`, so a bare `npm install texuli` or `pnpm add texuli`
 gets it. `next` is no longer maintained and stays on `0.12.1` (see
 "Dist-tags" below). `@texuli/drag`,
 `@texuli/workflows`, `@texuli/deck`, `@texuli/slides`, `@texuli/editor`,
 `@texuli/document`, `@texuli/pages`, `@texuli/forms`, `@texuli/canvas`,
 `@texuli/sheets`, `@texuli/mcp` and `@texuli/emojis` are still **in development** (pre-1.0). `@texuli/emoji-assets`, the emoji art, is held back: private, `0.0.0` and not on npm until its art is approved and licensed (owner decision 2026-11-12). Nothing is in
-development beyond `0.18.0`; installs use the 0.18 line (`^0.18.0`).
+development beyond `0.18.1`; installs use the 0.18 line (`^0.18.0`).
 
-`0.18.0` is a `0.x` minor from PLAN_023: Markdown and HTML in
+`0.18.1` is a security patch: update `@texuli/player`,
+`@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
+`@texuli/canvas`, `@texuli/forms`, `texuli`, `@texuli/chat` and
+`@texuli/editor` together. A form on a page that a server printed could put what
+was typed into the address of the page. Shared documents and canvases
+could delete content of other people for everyone, and `FormBuilder` could
+delete parts of a form; they no longer do. A number field without
+decimals no longer reads a typed `12.500` as 12.5. A form that a server printed no
+longer puts its fields into the address of the page when a person sends it before its script
+is there ([advisory](advisories/2026-12-form-fields-in-the-address.md)). In the `untrusted` tier, a picture of another
+site waits for a press when a value decides that it shows or its address
+is in a variable, and a chart color is only a color (see "0.18.1" below
+and [the advisory](advisories/2026-12-picture-addresses.md)). `^0.18.0`
+installs pick it up. Blueprint spec stays `0.15.0`.
+
+`0.18.0` was a `0.x` minor from PLAN_023: Markdown and HTML in
 `@texuli/core` with writers for nine chat formats, Texuli Emojis (the new
 package `@texuli/emojis` and emoji components in `texuli`, which show
 system emoji; the art package `@texuli/emoji-assets` is not published), new editor, chat, forms and data components, and
@@ -165,6 +180,186 @@ current) and packs them: the published `files` list is `dist` and
   `scripts/packages.ts`).
 - The apps (`apps/website`, `apps/agent`) and the native twin (`native/`)
   publish nothing.
+
+### 0.18.1
+
+A security patch with more fixes: every published package moves to `0.18.1`
+together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
+installs pick it up. The package code changes are in
+`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
+`@texuli/canvas`, `@texuli/forms`, `texuli`, `@texuli/chat` and
+`@texuli/editor`; update all nine. The blueprint spec stays `0.15.0`. No export was
+removed.
+See [the advisory](advisories/2026-12-picture-addresses.md).
+
+**A picture no longer tells another site what a value is (`@texuli/player`).**
+An untrusted blueprint could show a picture of another site only while a
+number of the host was above a limit, or keep its address in a variable. The
+browser asked for it at once, and that request told the other site the answer.
+
+- In the `untrusted` tier, a picture, poster or media file of another site
+  waits when a `when` or a bound prop decides that it shows, or when its
+  address is in a variable. The player paints its `alt` and the button "Show
+  picture from {site}" (`labels.showPicture`). A press loads the addresses of
+  that site that wait on screen then; a new address asks again.
+- `addressOrigins` (new, on `Player` and `mountPlayer`) lists the origins that
+  load by themselves. With a list, even an empty one, every other picture that
+  the player paints waits, and an address in a variable never loads unless its
+  site is in the list.
+- **Unchanged without a list:** a written picture that nothing decides, a picture on a later
+  step of a flow, a picture of the page's own site, a value the host gives
+  through `$data` or `$source`, and every `developer` blueprint.
+
+**A form sends nothing before its script is there (`texuli`,
+`@texuli/forms`, `@texuli/chat`, `@texuli/editor`, `@texuli/pages`,
+`@texuli/player`).** Our forms had no `method`. On a page that a server printed,
+a person who pressed Enter or the button before the script had loaded, or when
+it failed to load, loaded the page again with every named field in its address,
+a password included. From there it can reach the browser history and the log of
+the server.
+
+- **Who was affected:** pages that render a `Form` (`texuli`) with named fields,
+  or a `SchemaForm` (`@texuli/forms`), on the server, also at build time. The
+  other forms have no named fields of their own: there the page only loaded
+  again and the text was lost.
+- **Who was not affected:** pages without server rendering. There a form exists
+  only once its script runs.
+- Now they print `method="dialog"`, which sends nothing. `Form`, `SchemaForm` and
+  the chat `Composer` keep an `action` or a `method` that you give them. With an
+  `action` alone the browser still sends with `GET`: add `method="post"`.
+- In a native `<dialog>` that is open before the script has loaded, Enter closes
+  that dialog.
+- If you count on the browser to send a form that has neither `action` nor
+  `method`, for example a search without scripts, a call of `form.submit()` or a
+  button with `formaction`, set `method="get"` on it now. It then works as
+  before.
+- **What to do:** look for the names of your fields in the addresses of your
+  server log, and change passwords that are there.
+
+See [the advisory](advisories/2026-12-form-fields-in-the-address.md).
+
+**A chart color is only a color (`@texuli/charts`).** An untrusted blueprint
+could write an address in the color of a series or a point, or more styles for
+the tooltip. Legend items and annotations now have the same check.
+
+- Names and hex colors work as before. A color may also use the color functions,
+  `var()`, `calc()`, `min()`, `max()` and `clamp()`, up to 256 characters. For
+  any other function, or for characters a color does not need, the chart paints
+  a color of the theme. This holds in every tier.
+- A gradient or a pattern of the page still works as `url(#name)`. The name may
+  have letters, digits, `-` and `_`, up to 100 characters.
+
+**A number field without decimals reads `12.500` as 12,500 (`@texuli/primitives`).**
+`NumberField`, also the one of `texuli`, could store 12.5 when a person typed `12.500`: a thousand times
+less. A typed `1.250.000` became 1.25, a million times less; pasted, it was
+refused and the field kept its old value.
+
+- **Who was affected:** a field whose format writes no decimals, in a language
+  that groups with a point, such as German, Spanish of Colombia and Chile,
+  Indonesian or Brazilian Portuguese. That is `maximumFractionDigits: 0`, a
+  percentage, or a currency without decimals such as JPY or CLP. For COP, HUF
+  and IDR it depends on the browser: in our tests Chromium writes them without
+  decimals and was affected, and WebKit writes two and was not.
+- **When:** only when a person edited the text. A value that was only shown, or
+  changed with the arrows or the buttons, is right. Languages that group with a
+  comma, a space or an apostrophe are not affected.
+- **What to check:** stored amounts that are a thousand or a million times too
+  small, and values with a fraction where only whole numbers belong.
+  `12.500` became 12.5, and `12.000` became 12, which has no fraction to find.
+  The field then showed the small value, rounded: `13` for 12.5.
+- **Not covered:** an amount written with a currency or unit that has a space
+  in it, such as `12 500 F CFA` (XOF), and `1,250,000` in Ewe. These fields
+  refuse such text, before and after this patch, and keep their old value.
+- The props are the same. A decimal comma, as in `12,5`, is now read in these
+  fields too.
+
+**Shared documents and canvases could delete content of other people for
+everyone (`@texuli/pages`, `@texuli/canvas`).** When one person's editor could
+not show something that another person wrote, that person's next edit removed it
+from the shared document, for everyone. Nothing said so. Update every app that
+uses `@texuli/pages/collab` or `@texuli/canvas/sync`; a person with an older
+version can still remove content.
+
+Who was affected (confirmed in `0.18.0`; earlier versions were not tested, so
+treat them as affected):
+
+- **Documents:** `CollabEditorCore` without `validateDeck`, when another person
+  added or changed an inline deck; and `CollabEditor` or `CollabEditorCore` with
+  a session of `tier: 'developer'`, when another person added a picture or a
+  link that only that tier allows, such as an `http:` picture. Every other
+  change that arrived in the same batch was removed too, ordinary text included.
+- **Canvases:** two sessions with a different `trust`, when one had a picture
+  that the other does not allow; and sessions of different versions, when a
+  shape had a field that the older one does not know.
+- **Canvases, two people who draw at the same moment:** `CanvasEditor` numbered
+  new shapes by a count, so both could get the same id, and one shape replaced
+  the other.
+
+An editor of one person was not affected, nor `CollabEditor` with the default
+tier.
+
+What it does now:
+
+- A document editor that refuses a change takes the shared document whole, and
+  writes only over the document that it has. While what it refuses is in the
+  document it refuses edits, and only a screen reader is told; a visible message
+  is planned. Pass `validateDeck`, or keep the default tier, to edit there.
+- A canvas session removes only what that person could see and removed. One
+  thing takes hidden shapes with it: removing the frame that holds them. It
+  refuses a new shape whose id is in use by something that it cannot show
+  (`duplicate-id`). In a shared canvas, the editor puts the session's replica id
+  in the ids of new shapes. If your app adds shapes itself, do the same:
+  `createIdFactory` alone can give two people one id.
+- `commitCanvas(replica, next, previous)` takes an optional third argument, the
+  projection that `next` was made from. If you call it yourself, pass it:
+  without it, what the projection left out is still removed.
+
+How to get content back:
+
+- **If you store the operations** (`session.sync.snapshot()` for a document,
+  `sync.replica.snapshot()` for a canvas), removed content is still in them. The
+  person whose edit removed it can press **Undo** in that session. Or put it
+  back by its id; `snapshot().ops` has the id of everything that was ever added:
+
+  ```ts
+  // A document: `session.sync.replica`. A canvas: `sync.replica`.
+  replica.transact(() => replica.moveNode('the-id', 'root', 0));
+  ```
+
+  A document can also go back to a version saved before, which takes back what
+  was written after it. A shape that another one replaced under the same id does
+  not come back this way; use a backup.
+- **If you store only the document or the canvas**, the removed content is not
+  in it. Look in your backups from before the loss, copy the block or the shape
+  from there, and store the operations from now on.
+
+**`FormBuilder` could delete parts of a form (`@texuli/forms`).** Its first edit
+gave back a form without its rules, its description and its submit label.
+Changing the options of a field removed their descriptions, and clearing a show
+condition also removed the conditions that make the field required or enabled.
+Now everything that the builder does not edit comes back as it was, members that
+it does not know included.
+
+- **Who was affected:** every app that saves what `onChange` of `FormBuilder`
+  gives (`@texuli/forms/builder`, new in `0.18.0`). A form that was edited and
+  saved there can be without them. They are not in the saved form: take them
+  from a backup.
+- **Still so in `0.18.1`: open a form with steps in `FormBuilder` and it gives
+  back one without.** The same goes for sections. The fields stay, in one list;
+  the titles, descriptions and conditions of the steps and sections go. Do not
+  save its result over such a form.
+- A rule that names a removed field now stays in the form, and the builder shows
+  it as a schema issue.
+
+**A value of the host is no act of a person (`@texuli/player`).** When the host's
+own data changed the zoom of a `data-timeline` or the view of a `data-calendar`,
+the blueprint's `on.change` ran as if a person had done it. It now runs only
+when a person changes the control.
+
+**Focus stays in the player with Svelte 5.63 (`@texuli/player`).** When an
+update removed the focused control, focus fell to the page, because this Svelte
+removes the old branch later than 5.57.2 did. The player now looks again once
+the update is applied.
 
 ### 0.18.0
 
@@ -3666,7 +3861,12 @@ tools, astro, player, slides. `@texuli/deck` goes out before
 
 ### History
 
-- `0.18.0` (merged and published from `main` after the merge of the
+- `0.18.1` (merged and published from `main` after the merge of
+  `release/0.18.1`): a security patch for 27 packages: pictures that a
+  value decides wait for a press in an untrusted blueprint, and a chart
+  color is only a color (see "0.18.1" above). Its tarballs ship blueprint
+  spec `0.15.0`.
+- `0.18.0` (2026-11-14 UTC; merged and published from `main` after the merge of the
   `0.18.0` release): a `0.x` minor for 27 packages, with `@texuli/emojis`
   published for the first time (`@texuli/emoji-assets` held back): Markdown and
   HTML in `@texuli/core`, chat formats, Texuli Emojis and new editor,
@@ -3885,8 +4085,8 @@ default.
   and after 1.0.0 (owner decision 2026-10-27; before that, `latest` was
   reserved for 1.0.0 and stayed on the first upload, `0.1.0-next.0`). The
   publish workflow publishes every version with `--tag latest`. It names
-  `0.18.0` once the publish workflow runs after the merge of the
-  `0.18.0` release (`0.17.5` before that). Publishing a future
+  `0.18.1` once the publish workflow runs after the merge of
+  `release/0.18.1` (`0.18.0` before that). Publishing a future
   pre-release without moving `latest` needs a workflow change first.
 - **`next`** names `0.12.1`, and the workflow no longer moves it. npm
   trusted publishing, the workflow's only credential since 2026-11-02,
@@ -3906,7 +4106,7 @@ version.
 
 Task 172 made every published dependency an intentional semver range: the
 published package manifests pin internal `@texuli/*` dependencies to exact
-versions (for `0.18.0`, every internal pin is exactly `0.18.0`; compatibility
+versions (for `0.18.1`, every internal pin is exactly `0.18.1`; compatibility
 between Texuli packages is exact, per "Independent package versions" above), while the private development
 manifests (`apps/website`, `apps/agent`, `packages/examples`) keep the
 pnpm `workspace:` protocol. The release packer enforces that boundary
@@ -3926,16 +4126,16 @@ the package-to-package contract outside this repository.
 
 | Surface | Version | Where it is pinned |
 | --- | --- | --- |
-| 28 npm packages | `0.18.0` (dist-tag `latest`; `next` stays on `0.12.1`) | Each package manifest, with exact `0.18.0` internal pins; published by the publish workflow through npm trusted publishing after the merge of the `0.18.0` release (before it: `0.17.5` for 26 packages on 2026-11-12 UTC; `0.17.4` for 26 packages on 2026-11-10 UTC; `0.17.3` for 26 packages on 2026-11-10 UTC; `0.17.2` for 26 packages on 2026-11-10 UTC; `0.17.1` for 26 packages on 2026-11-10 UTC; `0.17.0` for 26 packages on 2026-11-10 UTC; `0.16.1` for 26 packages on 2026-11-10 UTC; `0.16.0` for 26 packages on 2026-11-09 UTC; `0.15.0` for 26 packages on 2026-11-09 UTC; `0.14.4` for 26 packages on 2026-11-08 UTC; `0.14.3` for 26 packages on 2026-11-07 UTC; `0.14.2` for 26 packages on 2026-11-07 UTC; `0.14.1` for 26 packages on 2026-11-05 UTC; `0.14.0` for 26 packages on 2026-11-05 UTC; `0.13.1` for 26 packages on 2026-11-05 UTC; `0.13.0` for 26 packages on 2026-11-05 UTC; `0.12.3` for 26 packages on 2026-11-03; `0.12.2` for 26 packages on 2026-11-02; `0.12.1` for 26 packages on 2026-11-02; `0.12.0` for 26 packages on 2026-11-01; `0.11.5` for 26 packages on 2026-11-01 UTC, the last of the 0.11 line; `0.11.4` for 26 packages on 2026-11-01 UTC; `0.11.3` for 26 packages on 2026-11-01 UTC; `0.11.2` for 26 packages on 2026-11-01 UTC; `0.11.1` for 26 packages on 2026-11-01 UTC; `0.11.0` for 26 packages on 2026-10-31 UTC; `0.10.0` for 26 packages on 2026-10-31 UTC; `0.9.0` for 26 packages on 2026-10-30 UTC; the 0.8 line for 25 packages, `0.8.0` on 2026-10-29 UTC plus the `0.8.x` patches in "0.8.x patch releases (G86)"; `0.7.0` for 22 packages on 2026-10-29 UTC; `0.6.0` for 20 packages on 2026-10-29 UTC; `0.5.0` for 20 packages on 2026-10-29 UTC; `0.4.0` for 19 packages on 2026-10-28; `0.3.0` for 16 packages on 2026-10-27 plus drag and workflows on 2026-10-28, run 40616266068; `0.2.0` for 15 packages on 2026-10-27; previews `0.1.0-next.3` and `0.1.0-next.2` on 2026-10-27; `0.1.0-next.1`: 2026-10-25, run 40238083612). |
-| `@texuli/forms`, `@texuli/canvas`, `@texuli/sheets` | `0.18.0` (first published as `0.8.0`) | Each package manifest (and `FORMS_PACKAGE_VERSION`, `CANVAS_PACKAGE_VERSION`, `SHEETS_PACKAGE_VERSION`); `@texuli/forms` and `@texuli/canvas` are published after `@texuli/editor`, once `@texuli/core`, `@texuli/deck`, `@texuli/document`, `@texuli/drag` and `texuli` are out, and `@texuli/sheets` after `@texuli/blocks`, once `@texuli/date` and `@texuli/data` are out; no published package depends on them. In development (ADR-012, ADR-015), pre-1.0. |
-| `@texuli/document`, `@texuli/pages` | `0.18.0` (first published as `0.7.0`) | Each package manifest (and `PAGES_PACKAGE_VERSION`); `@texuli/document` is published after `@texuli/core` and `@texuli/deck` and before `@texuli/tools` and `@texuli/pages`, which depend on it; `@texuli/pages` after `@texuli/player`. In development (ADR-010, ADR-011), pre-1.0. |
-| `@texuli/editor` | `0.18.0` (first published as `0.5.0`) | `packages/editor/package.json` (and `EDITOR_PACKAGE_VERSION`); published after `texuli`, which it depends on. In development (ADR-003), pre-1.0. |
-| `@texuli/deck` | `0.18.0` (first published as `0.4.0`) | `packages/deck/package.json`; published after `@texuli/drag` and before `@texuli/document`, `@texuli/tools` and `@texuli/slides`, which depend on it. In development (PLAN_008, ADR-009), pre-1.0. |
-| `@texuli/drag`, `@texuli/workflows` | `0.18.0` (first published as `0.3.0` on 2026-10-28) | Each package manifest. In development, pre-1.0. |
-| `@texuli/emojis` | `0.18.0` (first published as `0.18.0`) | `packages/emojis/package.json`; L0 with no runtime dependencies, published right after `@texuli/date` and before `texuli` and `@texuli/tools`, which pin it exactly. In development (ADR-035), pre-1.0. |
+| 27 npm packages | `0.18.1` (dist-tag `latest`; `next` stays on `0.12.1`) | Each package manifest, with exact `0.18.1` internal pins; published by the publish workflow through npm trusted publishing after the merge of `release/0.18.1` (before it: `0.18.0` for 27 packages on 2026-11-14 UTC; `0.17.5` for 26 packages on 2026-11-12 UTC; `0.17.4` for 26 packages on 2026-11-10 UTC; `0.17.3` for 26 packages on 2026-11-10 UTC; `0.17.2` for 26 packages on 2026-11-10 UTC; `0.17.1` for 26 packages on 2026-11-10 UTC; `0.17.0` for 26 packages on 2026-11-10 UTC; `0.16.1` for 26 packages on 2026-11-10 UTC; `0.16.0` for 26 packages on 2026-11-09 UTC; `0.15.0` for 26 packages on 2026-11-09 UTC; `0.14.4` for 26 packages on 2026-11-08 UTC; `0.14.3` for 26 packages on 2026-11-07 UTC; `0.14.2` for 26 packages on 2026-11-07 UTC; `0.14.1` for 26 packages on 2026-11-05 UTC; `0.14.0` for 26 packages on 2026-11-05 UTC; `0.13.1` for 26 packages on 2026-11-05 UTC; `0.13.0` for 26 packages on 2026-11-05 UTC; `0.12.3` for 26 packages on 2026-11-03; `0.12.2` for 26 packages on 2026-11-02; `0.12.1` for 26 packages on 2026-11-02; `0.12.0` for 26 packages on 2026-11-01; `0.11.5` for 26 packages on 2026-11-01 UTC, the last of the 0.11 line; `0.11.4` for 26 packages on 2026-11-01 UTC; `0.11.3` for 26 packages on 2026-11-01 UTC; `0.11.2` for 26 packages on 2026-11-01 UTC; `0.11.1` for 26 packages on 2026-11-01 UTC; `0.11.0` for 26 packages on 2026-10-31 UTC; `0.10.0` for 26 packages on 2026-10-31 UTC; `0.9.0` for 26 packages on 2026-10-30 UTC; the 0.8 line for 25 packages, `0.8.0` on 2026-10-29 UTC plus the `0.8.x` patches in "0.8.x patch releases (G86)"; `0.7.0` for 22 packages on 2026-10-29 UTC; `0.6.0` for 20 packages on 2026-10-29 UTC; `0.5.0` for 20 packages on 2026-10-29 UTC; `0.4.0` for 19 packages on 2026-10-28; `0.3.0` for 16 packages on 2026-10-27 plus drag and workflows on 2026-10-28, run 40616266068; `0.2.0` for 15 packages on 2026-10-27; previews `0.1.0-next.3` and `0.1.0-next.2` on 2026-10-27; `0.1.0-next.1`: 2026-10-25, run 40238083612). |
+| `@texuli/forms`, `@texuli/canvas`, `@texuli/sheets` | `0.18.1` (first published as `0.8.0`) | Each package manifest (and `FORMS_PACKAGE_VERSION`, `CANVAS_PACKAGE_VERSION`, `SHEETS_PACKAGE_VERSION`); `@texuli/forms` and `@texuli/canvas` are published after `@texuli/editor`, once `@texuli/core`, `@texuli/deck`, `@texuli/document`, `@texuli/drag` and `texuli` are out, and `@texuli/sheets` after `@texuli/blocks`, once `@texuli/date` and `@texuli/data` are out; no published package depends on them. In development (ADR-012, ADR-015), pre-1.0. |
+| `@texuli/document`, `@texuli/pages` | `0.18.1` (first published as `0.7.0`) | Each package manifest (and `PAGES_PACKAGE_VERSION`); `@texuli/document` is published after `@texuli/core` and `@texuli/deck` and before `@texuli/tools` and `@texuli/pages`, which depend on it; `@texuli/pages` after `@texuli/player`. In development (ADR-010, ADR-011), pre-1.0. |
+| `@texuli/editor` | `0.18.1` (first published as `0.5.0`) | `packages/editor/package.json` (and `EDITOR_PACKAGE_VERSION`); published after `texuli`, which it depends on. In development (ADR-003), pre-1.0. |
+| `@texuli/deck` | `0.18.1` (first published as `0.4.0`) | `packages/deck/package.json`; published after `@texuli/drag` and before `@texuli/document`, `@texuli/tools` and `@texuli/slides`, which depend on it. In development (PLAN_008, ADR-009), pre-1.0. |
+| `@texuli/drag`, `@texuli/workflows` | `0.18.1` (first published as `0.3.0` on 2026-10-28) | Each package manifest. In development, pre-1.0. |
+| `@texuli/emojis` | `0.18.1` (first published as `0.18.0`) | `packages/emojis/package.json`; L0 with no runtime dependencies, published right after `@texuli/date` and before `texuli` and `@texuli/tools`, which pin it exactly. In development (ADR-035), pre-1.0. |
 | `@texuli/emoji-assets` | `0.0.0`, private, not published | `packages/emoji-assets/package.json`; in `UNRELEASED_PACKAGES` (`scripts/release-line.ts`) and outside `publish.yml` until its art is approved and licensed (owner decision 2026-11-12). |
-| `@texuli/mcp` | `0.18.0` (first published as `0.9.0`) | `packages/mcp/package.json`, with `@texuli/tools` pinned to exactly its own version; published right after `@texuli/tools`. In development (ADR-019), pre-1.0. |
-| Blueprint spec | `0.15.0`, digest `4c674bc59c8140ee2ff24e47f4de9c46689f48f07c8516128480db129f7a0a57` | `packages/spec/versions.json`; every generated file carries the spec version and digest in its stamp. Shipped by `@texuli/spec@0.17.0`, `@texuli/spec@0.17.1`, `@texuli/spec@0.17.2`, `@texuli/spec@0.17.3`, `@texuli/spec@0.17.4`, `@texuli/spec@0.17.5` and `@texuli/spec@0.18.0`; the `data-virtual-list` catalog props `mode`, `selectable` and `surface`, a stamp-only migration from `0.14.0`. |
+| `@texuli/mcp` | `0.18.1` (first published as `0.9.0`) | `packages/mcp/package.json`, with `@texuli/tools` pinned to exactly its own version; published right after `@texuli/tools`. In development (ADR-019), pre-1.0. |
+| Blueprint spec | `0.15.0`, digest `4c674bc59c8140ee2ff24e47f4de9c46689f48f07c8516128480db129f7a0a57` | `packages/spec/versions.json`; every generated file carries the spec version and digest in its stamp. Shipped by `@texuli/spec@0.17.0`, `@texuli/spec@0.17.1`, `@texuli/spec@0.17.2`, `@texuli/spec@0.17.3`, `@texuli/spec@0.17.4`, `@texuli/spec@0.17.5`, `@texuli/spec@0.18.0` and `@texuli/spec@0.18.1`; the `data-virtual-list` catalog props `mode`, `selectable` and `surface`, a stamp-only migration from `0.14.0`. |
 | Blueprint spec in `@texuli/spec@0.16.0` and `@texuli/spec@0.16.1` | `0.14.0`, digest `39b8e87b561ae37c3a3b3ef45b7cec29ad4b05fa9b01cd9032c1b9f05f383e24` | The 0.16 line's generated sources carry the `0.14.0` stamp; the category `color` axis (`none`, `chart-1` to `chart-8`), `allow.colors` and `unknown-color`, the catalog ids `color-swatch`, `data-virtual-list`, `link`, `list` and `mark`, a stamp-only migration from `0.13.0`. |
 | Blueprint spec in `@texuli/spec@0.15.0` | `0.13.0`, digest `37897e1b4d669ca0f32ba49b4960c921e860c1bacb38a9f29a1072389708ffae` | The 0.15 line's generated sources carry the `0.13.0` stamp; locked design systems (the design-system `allow`, `library` and `approval` sections), catalog `axes`, `states` and `imports`, host catalog extensions (`$defs.extension`, `<ns>:<id>`), 17 new catalog ids, and the contract schemas (in development), a stamp-only migration from `0.12.0`. |
 | Blueprint spec in `@texuli/spec@0.14.0` to `@texuli/spec@0.14.4` | `0.12.0`, digest `049c93b4105fb765c2db5ff20272494f99fce52552aafaf85e00789fc1747a14` | The 0.14 line's generated sources carry the `0.12.0` stamp; additive catalog ids (`code-field`, `avatar-group-grid`), `media-image` `srcDark` and `darkMode`, the `data-timeline` groups, markers, selection and `collapse` event, and design-system fields (`darkOpacity`, `aa-non-text`, the card content font size), a stamp-only migration from `0.11.0`. |
@@ -3998,12 +4198,12 @@ mcp, astro, player, pages, slides; `@texuli/editor` goes out from `0.5.0`,
 after `texuli`, `@texuli/document` and `@texuli/pages` from `0.7.0`,
 `@texuli/forms`, `@texuli/canvas` and `@texuli/sheets` from `0.8.0`, and
 `@texuli/mcp` from `0.9.0`, and `@texuli/emojis` from `0.18.0`).
-Every published package is `0.18.0`, and every internal dependency between
-them is pinned to exactly `0.18.0`; the workflow refuses to start publishing while any listed
+Every published package is `0.18.1`, and every internal dependency between
+them is pinned to exactly `0.18.1`; the workflow refuses to start publishing while any listed
 package is still `0.0.0`. `pnpm verify:packages` still refuses any
 `0.0.0` or `workspace:` range in a published manifest, the guard that keeps
 an unversioned dependency out. The publish loop skips versions npm already
-has, so a package changed after `0.18.0` needs a new version before its
+has, so a package changed after `0.18.1` needs a new version before its
 change reaches npm.
 
 Each outward wave must also pass its task's `pnpm verify:packages` gate and
@@ -4016,7 +4216,7 @@ new version rather than reusing a published version.
 ## Honesty in documentation
 
 The npm name reservation (`0.1.0-next.0`) was a prerelease publication by
-the owner, not a supported product release. `0.18.0` is a release but not a
+the owner, not a supported product release. `0.18.1` is a release but not a
 stable one: keep `private: true`, the pre-1.0 status, and the absence of a
 stable 1.0.0 clear until the corresponding approved stable release actually
 exists. A passing pack gate proves only that a tarball
@@ -4049,9 +4249,10 @@ released, `skill-v0.4.3` when the `0.17.0` packages were released,
 `skill-v0.4.4` when the `0.17.1` packages were released, `skill-v0.4.5`
 when the `0.17.2` packages were released, `skill-v0.4.6` when the `0.17.3`
 packages were released, `skill-v0.4.7` when the `0.17.4` packages were
-released, and the latest tag when the `0.18.0` release notes are written;
-the skill release after the merge folds the pack's 0.18.0 changes into its
-own section). A checkout install is described in
+released, `skill-v0.4.8` when the `0.17.5` packages were released,
+`skill-v0.5.0` when the `0.18.0` packages were released, and the latest tag
+when the `0.18.1` release notes are written; the skill release after the
+merge folds the pack's 0.18.1 changes into its own section). A checkout install is described in
 [SKILL_INSTALLATION](SKILL_INSTALLATION.md).
 
 **Tags.** Skill releases are tagged `skill-vX.Y.Z`. No workflow triggers on

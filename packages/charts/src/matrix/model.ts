@@ -1,4 +1,5 @@
 import { categoricalColor, sequentialColor } from '../colors/index.ts';
+import { safeMarkColor } from '../colors/safe.ts';
 import type { PlotSeries } from '../interaction/model.ts';
 import { bandScale, extent, linearScale, ticks } from '../math/index.ts';
 
@@ -123,8 +124,7 @@ export function scatterInteractionSeries(layout: ScatterLayout): PlotSeries<Scat
 }
 
 export function matrixSeriesColor(index: number, explicit?: string): string {
-  if (explicit) return explicit;
-  return categoricalColor(index);
+  return safeMarkColor(explicit) || categoricalColor(index);
 }
 
 /** Sequential fill for heatmap cells using chart sequential tokens when present. */

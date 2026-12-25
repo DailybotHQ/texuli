@@ -41,6 +41,8 @@ export interface PlayerLabels {
   statusChanged: string;
   /** Alt text for a `media-image` whose blueprint `alt` was blank. */
   mediaNoAlt: string;
+  /** The button of a picture that waits. `{site}`: the host name of its address. */
+  showPicture: string;
   /** Under the label of a host region the host does not provide here. */
   hostRegionMissing: string;
   /** Under the label of a second host region with a name already shown. */
@@ -139,6 +141,7 @@ export const DEFAULT_PLAYER_LABELS: PlayerLabels = Object.freeze({
   placeholdersUnresolved: '{count} parts could not be shown.',
   statusChanged: 'Status: {status}.',
   mediaNoAlt: 'Image without a description',
+  showPicture: 'Show picture from {site}',
   hostRegionMissing: 'Provided by the app; not available here.',
   hostRegionDuplicate: 'Already shown above.',
 
@@ -242,6 +245,7 @@ export function resolvePlayerLabels(overrides: PlayerLabelOverrides | undefined)
     placeholdersUnresolved: text(overrides.placeholdersUnresolved, base.placeholdersUnresolved),
     statusChanged: text(overrides.statusChanged, base.statusChanged),
     mediaNoAlt: text(overrides.mediaNoAlt, base.mediaNoAlt),
+    showPicture: text(overrides.showPicture, base.showPicture),
     hostRegionMissing: text(overrides.hostRegionMissing, base.hostRegionMissing),
     hostRegionDuplicate: text(overrides.hostRegionDuplicate, base.hostRegionDuplicate),
 

@@ -506,9 +506,11 @@ const draftText = $derived(
 );
 </script>
 
+<!-- Without its script, a form with no method sends its named fields in the address of the page. -->
 <form
   bind:this={ref}
   {...rest}
+  method={rest.method ?? (rest.action == null ? 'dialog' : undefined)}
   data-tx-component="schema-form"
   id={base}
   class={cx('tx-forms', className)}

@@ -26,6 +26,7 @@ import {
 } from './model.ts';
 import TooltipCrosshairLayer from './TooltipCrosshairLayer.svelte';
 import './interaction.css';
+import { safeMarkColor } from '../colors/safe.ts';
 
 type Props = {
   /** Accessible name of the plot (usually the chart title). */
@@ -141,10 +142,11 @@ const lookup = $derived(
 );
 const along = (p: PlotPoint<D>) => (orientation === 'y' ? (p.y ?? Number.NaN) : p.x);
 
-const colorOf = (k: number) => series[k]?.color ?? seriesColor(k);
+const colorOf = (k: number) => safeMarkColor(series[k]?.color) ?? seriesColor(k);
 const pointAt = (a: ActivePoint | null): PlotPoint<D> | undefined =>
   a ? series[a.series]?.points[a.index] : undefined;
-const colorOfPoint = (a: ActivePoint, point: PlotPoint<D>) => point.color ?? colorOf(a.series);
+const colorOfPoint = (a: ActivePoint, point: PlotPoint<D>) =>
+  safeMarkColor(point.color) ?? colorOf(a.series);
 
 // Keep the active point valid when series, data or visibility change.
 $effect.pre(() => {
@@ -179,7 +181,7 @@ const rows = $derived.by(() => {
       {
         id: s.id,
         label: p.label ?? s.label,
-        color: p.color ?? colorOf(k),
+        color: safeMarkColor(p.color) ?? colorOf(k),
         value: formatters.y(p.yValue, s.id),
         current: k === shown.series,
       },

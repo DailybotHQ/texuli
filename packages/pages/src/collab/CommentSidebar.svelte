@@ -116,7 +116,7 @@ function remove(thread: CollabThread, index: number): void {
 <section class="tx-pages-collab__panel" aria-label={labels.landmark(labels.comments, landmarkPerson(session))}>
   <h2 class="tx-pages-collab__heading" id={`${uid}-title`}>{labels.comments}</h2>
   {#if draft}
-    <form class="tx-pages-collab__composer" onsubmit={submit}>
+    <form method="dialog" class="tx-pages-collab__composer" onsubmit={submit}>
       <label class="tx-pages-collab__label" for={`${uid}-body`}>
         {draft.quote ? labels.newComment(draft.quote) : labels.newBlockComment}
       </label>
@@ -183,7 +183,7 @@ function remove(thread: CollabThread, index: number): void {
               </li>
             {/each}
           </ol>
-          <form class="tx-pages-collab__reply" onsubmit={(event) => reply(event, thread)}>
+          <form method="dialog" class="tx-pages-collab__reply" onsubmit={(event) => reply(event, thread)}>
             <label class="tx-pages-visually-hidden" for={`${uid}-${index}-reply`}>{labels.replyLabel(thread.author)}</label>
             <textarea
               id={`${uid}-${index}-reply`}

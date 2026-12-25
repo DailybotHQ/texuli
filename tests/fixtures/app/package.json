@@ -9,9 +9,12 @@
     "typecheck": "node ../../../scripts/typecheck-svelte.mjs"
   },
   "dependencies": {
+    "@texuli/canvas": "workspace:*",
+    "@texuli/chat": "workspace:*",
     "@texuli/core": "workspace:*",
     "@texuli/data": "workspace:*",
     "@texuli/examples": "workspace:*",
+    "@texuli/forms": "workspace:*",
     "@texuli/primitives": "workspace:*",
     "@texuli/tokens": "workspace:*",
     "texuli": "workspace:*"
