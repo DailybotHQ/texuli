@@ -27,8 +27,9 @@ gets it. `next` is no longer maintained and stays on `0.12.1` (see
 `@texuli/sheets`, `@texuli/mcp` and `@texuli/emojis` are still **in development** (pre-1.0). `@texuli/emoji-assets`, the emoji art, is held back: private, `0.0.0` and not on npm until its art is approved and licensed (owner decision 2026-11-12). Nothing is in
 development beyond `0.18.1`; installs use the 0.18 line (`^0.18.0`).
 
-`0.18.1` is a security patch: update `@texuli/player` and
-`@texuli/charts` together. In the `untrusted` tier, a picture of another
+`0.18.1` is a security patch: update `@texuli/player`,
+`@texuli/charts` and `@texuli/primitives` together. A number field without
+decimals no longer reads a typed `12.500` as 12.5. In the `untrusted` tier, a picture of another
 site waits for a press when a value decides that it shows or its address
 is in a variable, and a chart color is only a color (see "0.18.1" below
 and [the advisory](advisories/2026-12-picture-addresses.md)). `^0.18.0`
@@ -175,10 +176,10 @@ current) and packs them: the published `files` list is `dist` and
 
 ### 0.18.1
 
-A security patch with one more fix: every published package moves to `0.18.1`
+A security patch with more fixes: every published package moves to `0.18.1`
 together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
 installs pick it up. The package code changes are in
-`@texuli/player` and `@texuli/charts`; update both. The blueprint spec stays `0.15.0`. No export was
+`@texuli/player`, `@texuli/charts` and `@texuli/primitives`; update all three. The blueprint spec stays `0.15.0`. No export was
 removed.
 See [the advisory](advisories/2026-12-picture-addresses.md).
 
@@ -210,6 +211,30 @@ the tooltip. Legend items and annotations now have the same check.
   a color of the theme. This holds in every tier.
 - A gradient or a pattern of the page still works as `url(#name)`. The name may
   have letters, digits, `-` and `_`, up to 100 characters.
+
+**A number field without decimals reads `12.500` as 12,500 (`@texuli/primitives`).**
+`NumberField`, also the one of `texuli`, could store 12.5 when a person typed `12.500`: a thousand times
+less. A typed `1.250.000` became 1.25, a million times less; pasted, it was
+refused and the field kept its old value.
+
+- **Who was affected:** a field whose format writes no decimals, in a language
+  that groups with a point, such as German, Spanish of Colombia and Chile,
+  Indonesian or Brazilian Portuguese. That is `maximumFractionDigits: 0`, a
+  percentage, or a currency without decimals such as JPY or CLP. For COP, HUF
+  and IDR it depends on the browser: in our tests Chromium writes them without
+  decimals and was affected, and WebKit writes two and was not.
+- **When:** only when a person edited the text. A value that was only shown, or
+  changed with the arrows or the buttons, is right. Languages that group with a
+  comma, a space or an apostrophe are not affected.
+- **What to check:** stored amounts that are a thousand or a million times too
+  small, and values with a fraction where only whole numbers belong.
+  `12.500` became 12.5, and `12.000` became 12, which has no fraction to find.
+  The field then showed the small value, rounded: `13` for 12.5.
+- **Not covered:** an amount written with a currency or unit that has a space
+  in it, such as `12 500 F CFA` (XOF), and `1,250,000` in Ewe. These fields
+  refuse such text, before and after this patch, and keep their old value.
+- The props are the same. A decimal comma, as in `12,5`, is now read in these
+  fields too.
 
 **A value of the host is no act of a person (`@texuli/player`).** When the host's
 own data changed the zoom of a `data-timeline` or the view of a `data-calendar`,

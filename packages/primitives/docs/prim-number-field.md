@@ -95,7 +95,8 @@ locale:
 
 - grouping, optional and lenient: `1234,5` and `1.234,5` in de-DE, lakh
   grouping in en-IN;
-- the decimal mark;
+- the decimal mark, also where the format writes no decimals (`12.500` in de-DE
+  yen is 12,500);
 - localized digits (Arabic-Indic in ar-EG);
 - minus in its common forms, `+`, and accounting `(12.5)`;
 - currency, percent (divided by 100, as `Intl` multiplies) and unit text;

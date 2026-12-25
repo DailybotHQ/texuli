@@ -54,6 +54,28 @@ const SPACES = /[\s\u00a0\u202f]/g;
 const MARKS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 const MINUS = /^[-\u2212\u2012\u2013\u2014\ufe63\uff0d]/;
 
+/**
+ * The decimal mark, from a format that has decimals. Pesos, yen or
+ * `maximumFractionDigits: 0` write none, and a guess of `.` would read the
+ * `12.500` of German or Spanish as twelve and a half. `Intl` even disagrees
+ * between browsers on which currencies have decimals.
+ */
+function decimalMark(locale?: string, options?: NumberFormatOptions): string {
+  const { style, currency, unit, numberingSystem } = options ?? {};
+  return (
+    new Intl.NumberFormat(locale, {
+      style,
+      currency,
+      unit,
+      numberingSystem,
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    })
+      .formatToParts(1.5)
+      .find((part) => part.type === 'decimal')?.value ?? '.'
+  );
+}
+
 function symbolsFor(locale?: string, options?: NumberFormatOptions): LocaleSymbols {
   const key = cacheKey(locale, options);
   const cached = symbolCache.get(key);
@@ -61,11 +83,10 @@ function symbolsFor(locale?: string, options?: NumberFormatOptions): LocaleSymbo
   const formatter = numberFormatter(locale, options);
   const parts = formatter.formatToParts(-12345.6789);
   const group = new Set<string>();
-  let decimal = '.';
+  const decimal = decimalMark(locale, options);
   const affixes: string[] = [];
   for (const part of parts) {
     if (part.type === 'group') group.add(part.value.replace(SPACES, ' '));
-    else if (part.type === 'decimal') decimal = part.value;
     else if (
       ['currency', 'percentSign', 'unit', 'literal', 'compact', 'exponentSeparator'].includes(
         part.type
