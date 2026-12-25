@@ -82,6 +82,7 @@ async function onSubmit(event: SubmitEvent): Promise<void> {
 </script>
 
 <form
+  method="dialog"
   bind:this={form}
   class="tx-player-action-form"
   aria-label={label}

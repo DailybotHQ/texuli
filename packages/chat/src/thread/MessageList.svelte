@@ -611,6 +611,7 @@ $effect(() => {
               {#each group.messages as message (message.id)}
                 {#if editingId === message.id && !message.streaming}
                   <form
+                    method="dialog"
                     class="tx-chat-message-edit"
                     data-tx-chat-edit
                     data-message-id={message.id}

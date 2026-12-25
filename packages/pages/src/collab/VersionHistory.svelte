@@ -53,7 +53,7 @@ function restore(version: CollabVersion): void {
 
 <section class="tx-pages-collab__panel" aria-label={labels.landmark(labels.versions, landmarkPerson(session))}>
   <h2 class="tx-pages-collab__heading" id={`${uid}-title`}>{labels.versions}</h2>
-  <form class="tx-pages-collab__save" onsubmit={save}>
+  <form method="dialog" class="tx-pages-collab__save" onsubmit={save}>
     <label class="tx-pages-collab__label" for={`${uid}-name`}>{labels.versionName}</label>
     <input id={`${uid}-name`} class="tx-pages-collab__input" maxlength="120" bind:value={name} />
     <button type="submit" class="tx-pages-action">{labels.saveVersion}</button>

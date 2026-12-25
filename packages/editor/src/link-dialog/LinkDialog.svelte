@@ -64,7 +64,7 @@ function onkeydown(event: KeyboardEvent) {
 <!-- A non-modal dialog: Tab moves on normally; Escape returns to the text. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class={['tx-editor-link-dialog', className]} role="dialog" aria-labelledby={titleId} tabindex="-1" {onkeydown}>
-<form class="tx-editor-link-form" onsubmit={apply}>
+<form method="dialog" class="tx-editor-link-form" onsubmit={apply}>
   <p class="tx-editor-link-title" id={titleId}>{labels.linkDialog}</p>
   <label class="tx-editor-link-field">
     <span>{labels.linkAddress}</span>

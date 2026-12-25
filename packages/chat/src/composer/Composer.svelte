@@ -263,8 +263,10 @@ function onKeydown(event: KeyboardEvent & { currentTarget: HTMLTextAreaElement }
 }
 </script>
 
+<!-- Without its script, a form with no method sends its named fields in the address of the page. -->
 <form
   {...rest}
+  method={rest.method ?? (rest.action == null ? 'dialog' : undefined)}
   bind:this={ref}
   class={cx('tx-chat-composer', className)}
   data-tx-chat-composer
