@@ -59,6 +59,8 @@ export class CollabSession {
   revision = $state(0);
   #suggesting = $state(false);
   #editor: PagesEditor | null = null;
+  /** The shared document that the editor has: an edit over an older one would undo what others wrote. */
+  #held: TexuliDocument | null = null;
   #off: () => void;
 
   constructor(options: CollabSessionOptions) {
@@ -66,8 +68,16 @@ export class CollabSession {
     this.sync = createDocumentSync(rest);
     this.#refresh();
     this.#off = this.sync.subscribe((change) => {
-      if (change.operations.length > 0 && this.#editor)
-        this.#editor.applyExternal(change.operations, change.origin);
+      const editor = this.#editor;
+      if (editor) {
+        // An editor that refuses a merged change takes the shared document whole.
+        if (
+          change.operations.length > 0 &&
+          !editor.applyExternal(change.operations, change.origin).ok
+        )
+          editor.load(change.document);
+        this.#held = change.document;
+      }
       this.#refresh();
     });
     if (adapter) this.sync.connect(adapter);
@@ -111,10 +121,16 @@ export class CollabSession {
   bind(editor: PagesEditor): () => void {
     this.#editor = editor;
     if (editor.doc !== this.sync.document) editor.load(this.sync.document);
+    this.#held = this.sync.document;
     editor.setIdPrefix(`n${this.replica}-`);
     const sync = this.sync;
     editor.connectSync({
       commit: (doc, group) => {
+        // Written from a document that is not the shared one: never a diff over it.
+        if (this.#editor !== editor || this.#held !== sync.document) {
+          editor.load(sync.document);
+          return;
+        }
         sync.commit(doc, { group });
         this.#refresh();
       },
