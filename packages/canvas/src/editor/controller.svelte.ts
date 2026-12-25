@@ -25,7 +25,6 @@ import {
   createIdFactory,
   deleteOps,
   distributeOps,
-  duplicateOps,
   groupOps,
   indexShapes,
   moveOps,
@@ -65,6 +64,8 @@ export interface CanvasBackend {
   redo(): boolean;
   /** Remote changes (sync sessions). */
   subscribe?(listener: () => void): () => void;
+  /** Fresh ids that no other person of a session makes (default: `createIdFactory(doc)`). */
+  ids?(): (kind?: string) => string;
 }
 
 /** A local backend: the op-log history. */
@@ -102,6 +103,18 @@ export function syncBackend(sync: CanvasSync): CanvasBackend {
     undo: () => sync.undo(),
     redo: () => sync.redo(),
     subscribe: (listener) => sync.subscribe(() => listener()),
+    ids: () => {
+      // Two people who draw at the same moment count the same shapes, so the
+      // count alone would give both shapes one id; and a hidden or removed
+      // shape still holds its own.
+      const count = createIdFactory(sync.canvas);
+      return (kind = 's') => {
+        let id: string;
+        do id = `${count(kind)}-${sync.replica.id}`;
+        while (sync.replica.node(id));
+        return id;
+      };
+    },
   };
 }
 
@@ -195,6 +208,10 @@ export class CanvasController {
   /** Reading order of every shape (the Tab order and the shape list order). */
   get order(): string[] {
     return readingOrder(this.doc, this.dir);
+  }
+
+  #ids(): (kind?: string) => string {
+    return this.#backend.ids?.() ?? createIdFactory(this.doc);
   }
 
   #sync(): void {
@@ -437,7 +454,7 @@ export class CanvasController {
 
   group(): void {
     const ids = this.targets();
-    const id = createIdFactory(this.doc)('g');
+    const id = this.#ids()('g');
     if (
       this.apply(
         groupOps(this.doc, ids, id),
@@ -509,6 +526,7 @@ export class CanvasController {
     }
     const { ops, ids } = pasteOps(this.doc, parsed.clip, {
       offset: { x: this.grid * 2, y: this.grid * 2 },
+      nextId: this.#ids(),
     });
     if (!this.apply(ops, this.label(this.labels.pasted, { count: ids.length }))) return false;
     this.#clipboard = serializeClipboard({ ...parsed.clip, shapes: parsed.clip.shapes });
@@ -519,9 +537,9 @@ export class CanvasController {
   }
 
   duplicate(): void {
-    const { ops, ids } = duplicateOps(this.doc, this.targets(), {
-      x: this.grid * 2,
-      y: this.grid * 2,
+    const { ops, ids } = pasteOps(this.doc, copyShapes(this.doc, this.targets()), {
+      offset: { x: this.grid * 2, y: this.grid * 2 },
+      nextId: this.#ids(),
     });
     if (this.apply(ops, this.label(this.labels.pasted, { count: ids.length }))) {
       this.select(ids, false);
@@ -537,7 +555,7 @@ export class CanvasController {
     shape: Omit<CanvasShape, 'id'> & { id?: string },
     parent: string | null = null
   ): string | null {
-    const id = shape.id ?? createIdFactory(this.doc)(shape.type === 'group' ? 'g' : 's');
+    const id = shape.id ?? this.#ids()(shape.type === 'group' ? 'g' : 's');
     const full = { ...shape, id } as CanvasShape;
     const name = shapeName(full) || this.label(this.labels.kinds[full.type] ?? full.type);
     if (!this.apply([{ op: 'add', shape: full, parent }], this.label(this.labels.added, { name })))
@@ -667,7 +685,7 @@ export class CanvasController {
       this.announce(this.label(this.labels.connectCancelled));
       return false;
     }
-    const id = createIdFactory(this.doc)('c');
+    const id = this.#ids()('c');
     return this.apply(
       connectOps({ shape: state.from }, { shape: target }, id, { routing: 'elbow' }),
       this.label(this.labels.connected, {
@@ -688,7 +706,7 @@ export class CanvasController {
 
   /** Connect two ends from a pointer drag (shapes or free points). */
   connectEnds(from: { shape: string } | CanvasXY, to: { shape: string } | CanvasXY): boolean {
-    const id = createIdFactory(this.doc)('c');
+    const id = this.#ids()('c');
     const end = (e: { shape: string } | CanvasXY) =>
       'shape' in e ? { shape: e.shape } : { x: Math.round(e.x), y: Math.round(e.y) };
     return this.apply(

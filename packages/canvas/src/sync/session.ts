@@ -14,10 +14,10 @@ import {
   type SyncBatch,
   type SyncOp,
 } from '@texuli/document/sync';
-import { createCanvas } from '../model/document.ts';
+import { createCanvas, walkShapes } from '../model/document.ts';
 import { applyCanvasOps, type CanvasApplyResult, type CanvasOperation } from '../model/ops.ts';
 import type { CanvasDocument } from '../model/types.ts';
-import { CANVAS_NODE_TYPES, commitCanvas, projectCanvas } from './binding.ts';
+import { CANVAS_NODE_TYPES, CONNECTORS_NODE, commitCanvas, projectCanvas } from './binding.ts';
 import {
   type CanvasPresenceEntry,
   type CanvasPresenceState,
@@ -135,16 +135,37 @@ export class CanvasSync {
   /** Apply operations to the projection and commit the result as one undo step. */
   apply(ops: readonly CanvasOperation[]): CanvasApplyResult {
     const result = applyCanvasOps(this.#canvas, ops, { trust: this.trust });
-    if (result.ok && ops.length > 0) commitCanvas(this.replica, result.doc);
+    if (!result.ok || ops.length === 0) return result;
+    const taken = this.#takenId(result.doc);
+    if (taken !== null)
+      return {
+        ok: false,
+        error: { code: 'duplicate-id', message: `The id "${taken}" is already used.` },
+      };
+    commitCanvas(this.replica, result.doc, this.#canvas);
     return result;
   }
 
   /** Commit a whole next canvas (validated first) as one undo step; false when it is invalid. */
   commit(next: CanvasDocument): boolean {
     const result = applyCanvasOps(next, [], { trust: this.trust });
-    if (!result.ok) return false;
-    commitCanvas(this.replica, result.doc);
+    if (!result.ok || this.#takenId(result.doc) !== null) return false;
+    commitCanvas(this.replica, result.doc, this.#canvas);
     return true;
+  }
+
+  /** The first new id in `next` that something this session cannot show already holds. */
+  #takenId(next: CanvasDocument): string | null {
+    const ids = (doc: CanvasDocument) => [
+      ...walkShapes(doc).map((entry) => entry.shape.id),
+      ...doc.connectors.map((connector) => connector.id),
+    ];
+    const shown = new Set(ids(this.#canvas));
+    const connectors = new Set(this.replica.children(CONNECTORS_NODE));
+    return (
+      ids(next).find((id) => !shown.has(id) && (this.replica.attached(id) || connectors.has(id))) ??
+      null
+    );
   }
 
   /** Undo this replica's last step (selective: other replicas' edits stay). */
