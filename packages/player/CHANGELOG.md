@@ -8,7 +8,8 @@ A security patch with more fixes: every published package moves to `0.18.1`
 together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
 installs pick it up. The package code changes are in
 `@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
-`@texuli/canvas` and `@texuli/forms`; update all six. The blueprint spec stays `0.15.0`. No export was
+`@texuli/canvas`, `@texuli/forms`, `texuli`, `@texuli/chat` and
+`@texuli/editor`; update all nine. The blueprint spec stays `0.15.0`. No export was
 removed.
 See [the advisory](https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-picture-addresses.md).
 
@@ -29,6 +30,28 @@ browser asked for it at once, and that request told the other site the answer.
 - **Unchanged without a list:** a written picture that nothing decides, a picture on a later
   step of a flow, a picture of the page's own site, a value the host gives
   through `$data` or `$source`, and every `developer` blueprint.
+
+**A form sends nothing before its script is there (`texuli`,
+`@texuli/forms`, `@texuli/chat`, `@texuli/editor`, `@texuli/pages`,
+`@texuli/player`).** Our forms had no `method`. On a page that a server printed,
+a person who pressed Enter or the button before the script had loaded, or when
+it failed to load, loaded the page again with every named field in its address,
+a password included. From there it can reach the browser history and the log of
+the server.
+
+- **Who was affected:** pages that render a `Form` (`texuli`) with named fields,
+  or a `SchemaForm` (`@texuli/forms`), on the server, also at build time. The
+  other forms have no named fields of their own: there the page only loaded
+  again and the text was lost.
+- **Who was not affected:** pages without server rendering. There a form exists
+  only once its script runs.
+- Now they print `method="dialog"`, which sends nothing. `Form`, `SchemaForm` and
+  the chat `Composer` keep an `action` or a `method` that you give them. With an
+  `action` alone the browser still sends with `GET`: add `method="post"`.
+- In a native `<dialog>` that is open before the script has loaded, Enter closes
+  that dialog.
+- **What to do:** look for the names of your fields in the addresses of your
+  server log, and change passwords that are there.
 
 **A value of the host is no act of a person (`@texuli/player`).** When the host's
 own data changed the zoom of a `data-timeline` or the view of a `data-calendar`,

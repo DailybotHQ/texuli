@@ -29,7 +29,9 @@ development beyond `0.18.1`; installs use the 0.18 line (`^0.18.0`).
 
 `0.18.1` is a security patch: update `@texuli/player`,
 `@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
-`@texuli/canvas` and `@texuli/forms` together. Shared documents and canvases
+`@texuli/canvas`, `@texuli/forms`, `texuli`, `@texuli/chat` and
+`@texuli/editor` together. A form on a page that a server printed could put what
+was typed into the address of the page. Shared documents and canvases
 could delete content of other people for everyone, and `FormBuilder` could
 delete parts of a form; they no longer do. A number field without
 decimals no longer reads a typed `12.500` as 12.5. In the `untrusted` tier, a picture of another
@@ -183,7 +185,8 @@ A security patch with more fixes: every published package moves to `0.18.1`
 together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
 installs pick it up. The package code changes are in
 `@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
-`@texuli/canvas` and `@texuli/forms`; update all six. The blueprint spec stays `0.15.0`. No export was
+`@texuli/canvas`, `@texuli/forms`, `texuli`, `@texuli/chat` and
+`@texuli/editor`; update all nine. The blueprint spec stays `0.15.0`. No export was
 removed.
 See [the advisory](advisories/2026-12-picture-addresses.md).
 
@@ -204,6 +207,28 @@ browser asked for it at once, and that request told the other site the answer.
 - **Unchanged without a list:** a written picture that nothing decides, a picture on a later
   step of a flow, a picture of the page's own site, a value the host gives
   through `$data` or `$source`, and every `developer` blueprint.
+
+**A form sends nothing before its script is there (`texuli`,
+`@texuli/forms`, `@texuli/chat`, `@texuli/editor`, `@texuli/pages`,
+`@texuli/player`).** Our forms had no `method`. On a page that a server printed,
+a person who pressed Enter or the button before the script had loaded, or when
+it failed to load, loaded the page again with every named field in its address,
+a password included. From there it can reach the browser history and the log of
+the server.
+
+- **Who was affected:** pages that render a `Form` (`texuli`) with named fields,
+  or a `SchemaForm` (`@texuli/forms`), on the server, also at build time. The
+  other forms have no named fields of their own: there the page only loaded
+  again and the text was lost.
+- **Who was not affected:** pages without server rendering. There a form exists
+  only once its script runs.
+- Now they print `method="dialog"`, which sends nothing. `Form`, `SchemaForm` and
+  the chat `Composer` keep an `action` or a `method` that you give them. With an
+  `action` alone the browser still sends with `GET`: add `method="post"`.
+- In a native `<dialog>` that is open before the script has loaded, Enter closes
+  that dialog.
+- **What to do:** look for the names of your fields in the addresses of your
+  server log, and change passwords that are there.
 
 **A chart color is only a color (`@texuli/charts`).** An untrusted blueprint
 could write an address in the color of a series or a point, or more styles for
