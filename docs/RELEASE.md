@@ -28,7 +28,9 @@ gets it. `next` is no longer maintained and stays on `0.12.1` (see
 development beyond `0.18.1`; installs use the 0.18 line (`^0.18.0`).
 
 `0.18.1` is a security patch: update `@texuli/player`,
-`@texuli/charts` and `@texuli/primitives` together. A number field without
+`@texuli/charts`, `@texuli/primitives`, `@texuli/pages` and
+`@texuli/canvas` together. Shared documents and canvases could delete
+content of other people for everyone; they no longer do. A number field without
 decimals no longer reads a typed `12.500` as 12.5. In the `untrusted` tier, a picture of another
 site waits for a press when a value decides that it shows or its address
 is in a variable, and a chart color is only a color (see "0.18.1" below
@@ -179,7 +181,8 @@ current) and packs them: the published `files` list is `dist` and
 A security patch with more fixes: every published package moves to `0.18.1`
 together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
 installs pick it up. The package code changes are in
-`@texuli/player`, `@texuli/charts` and `@texuli/primitives`; update all three. The blueprint spec stays `0.15.0`. No export was
+`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages` and
+`@texuli/canvas`; update all five. The blueprint spec stays `0.15.0`. No export was
 removed.
 See [the advisory](advisories/2026-12-picture-addresses.md).
 
@@ -235,6 +238,64 @@ refused and the field kept its old value.
   refuse such text, before and after this patch, and keep their old value.
 - The props are the same. A decimal comma, as in `12,5`, is now read in these
   fields too.
+
+**Shared documents and canvases could delete content of other people for
+everyone (`@texuli/pages`, `@texuli/canvas`).** When one person's editor could
+not show something that another person wrote, that person's next edit removed it
+from the shared document, for everyone. Nothing said so. Update every app that
+uses `@texuli/pages/collab` or `@texuli/canvas/sync`; a person with an older
+version can still remove content.
+
+Who was affected (confirmed in `0.18.0`; earlier versions were not tested, so
+treat them as affected):
+
+- **Documents:** `CollabEditorCore` without `validateDeck`, when another person
+  added or changed an inline deck; and `CollabEditor` or `CollabEditorCore` with
+  a session of `tier: 'developer'`, when another person added a picture or a
+  link that only that tier allows, such as an `http:` picture. Every other
+  change that arrived in the same batch was removed too, ordinary text included.
+- **Canvases:** two sessions with a different `trust`, when one had a picture
+  that the other does not allow; and sessions of different versions, when a
+  shape had a field that the older one does not know.
+- **Canvases, two people who draw at the same moment:** `CanvasEditor` numbered
+  new shapes by a count, so both could get the same id, and one shape replaced
+  the other.
+
+An editor of one person was not affected, nor `CollabEditor` with the default
+tier.
+
+What it does now:
+
+- A document editor that refuses a change takes the shared document whole, and
+  writes only over the document that it has. While what it refuses is in the
+  document it refuses edits, and only a screen reader is told; a visible message
+  is planned. Pass `validateDeck`, or keep the default tier, to edit there.
+- A canvas session removes only what that person could see and removed. It
+  refuses a new shape whose id is in use by something that it cannot show
+  (`duplicate-id`). In a shared canvas, the editor puts the session's replica id
+  in the ids of new shapes.
+- `commitCanvas(replica, next, previous)` takes an optional third argument, the
+  projection that `next` was made from. If you call it yourself, pass it:
+  without it, what the projection left out is still removed.
+
+How to get content back:
+
+- **If you store the operations** (`session.sync.snapshot()` for a document,
+  `sync.replica.snapshot()` for a canvas), removed content is still in them. The
+  person whose edit removed it can press **Undo** in that session. Or put it
+  back by its id; `snapshot().ops` has the id of everything that was ever added:
+
+  ```ts
+  // A document: `session.sync.replica`. A canvas: `sync.replica`.
+  replica.transact(() => replica.moveNode('the-id', 'root', 0));
+  ```
+
+  A document can also go back to a version saved before, which takes back what
+  was written after it. A shape that another one replaced under the same id does
+  not come back this way; use a backup.
+- **If you store only the document or the canvas**, the removed content is not
+  in it. Look in your backups from before the loss, copy the block or the shape
+  from there, and store the operations from now on.
 
 **A value of the host is no act of a person (`@texuli/player`).** When the host's
 own data changed the zoom of a `data-timeline` or the view of a `data-calendar`,
