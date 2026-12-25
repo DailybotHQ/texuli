@@ -28,9 +28,10 @@ gets it. `next` is no longer maintained and stays on `0.12.1` (see
 development beyond `0.18.1`; installs use the 0.18 line (`^0.18.0`).
 
 `0.18.1` is a security patch: update `@texuli/player`,
-`@texuli/charts`, `@texuli/primitives`, `@texuli/pages` and
-`@texuli/canvas` together. Shared documents and canvases could delete
-content of other people for everyone; they no longer do. A number field without
+`@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
+`@texuli/canvas` and `@texuli/forms` together. Shared documents and canvases
+could delete content of other people for everyone, and `FormBuilder` could
+delete parts of a form; they no longer do. A number field without
 decimals no longer reads a typed `12.500` as 12.5. In the `untrusted` tier, a picture of another
 site waits for a press when a value decides that it shows or its address
 is in a variable, and a chart color is only a color (see "0.18.1" below
@@ -181,8 +182,8 @@ current) and packs them: the published `files` list is `dist` and
 A security patch with more fixes: every published package moves to `0.18.1`
 together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
 installs pick it up. The package code changes are in
-`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages` and
-`@texuli/canvas`; update all five. The blueprint spec stays `0.15.0`. No export was
+`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
+`@texuli/canvas` and `@texuli/forms`; update all six. The blueprint spec stays `0.15.0`. No export was
 removed.
 See [the advisory](advisories/2026-12-picture-addresses.md).
 
@@ -270,10 +271,12 @@ What it does now:
   writes only over the document that it has. While what it refuses is in the
   document it refuses edits, and only a screen reader is told; a visible message
   is planned. Pass `validateDeck`, or keep the default tier, to edit there.
-- A canvas session removes only what that person could see and removed. It
+- A canvas session removes only what that person could see and removed. One
+  thing takes hidden shapes with it: removing the frame that holds them. It
   refuses a new shape whose id is in use by something that it cannot show
   (`duplicate-id`). In a shared canvas, the editor puts the session's replica id
-  in the ids of new shapes.
+  in the ids of new shapes. If your app adds shapes itself, do the same:
+  `createIdFactory` alone can give two people one id.
 - `commitCanvas(replica, next, previous)` takes an optional third argument, the
   projection that `next` was made from. If you call it yourself, pass it:
   without it, what the projection left out is still removed.
@@ -296,6 +299,24 @@ How to get content back:
 - **If you store only the document or the canvas**, the removed content is not
   in it. Look in your backups from before the loss, copy the block or the shape
   from there, and store the operations from now on.
+
+**`FormBuilder` could delete parts of a form (`@texuli/forms`).** Its first edit
+gave back a form without its rules, its description and its submit label.
+Changing the options of a field removed their descriptions, and clearing a show
+condition also removed the conditions that make the field required or enabled.
+Now everything that the builder does not edit comes back as it was, members that
+it does not know included.
+
+- **Who was affected:** every app that saves what `onChange` of `FormBuilder`
+  gives (`@texuli/forms/builder`, new in `0.18.0`). A form that was edited and
+  saved there can be without them. They are not in the saved form: take them
+  from a backup.
+- **Still so in `0.18.1`: open a form with steps in `FormBuilder` and it gives
+  back one without.** The same goes for sections. The fields stay, in one list;
+  the titles, descriptions and conditions of the steps and sections go. Do not
+  save its result over such a form.
+- A rule that names a removed field now stays in the form, and the builder shows
+  it as a schema issue.
 
 **A value of the host is no act of a person (`@texuli/player`).** When the host's
 own data changed the zoom of a `data-timeline` or the view of a `data-calendar`,

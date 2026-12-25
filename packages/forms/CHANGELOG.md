@@ -7,10 +7,28 @@ Generated from `docs/RELEASE.md` by `scripts/package-changelogs.ts`. Do not edit
 A security patch with more fixes: every published package moves to `0.18.1`
 together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
 installs pick it up. The package code changes are in
-`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages` and
-`@texuli/canvas`; update all five. The blueprint spec stays `0.15.0`. No export was
+`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
+`@texuli/canvas` and `@texuli/forms`; update all six. The blueprint spec stays `0.15.0`. No export was
 removed.
 See [the advisory](https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-picture-addresses.md).
+
+**`FormBuilder` could delete parts of a form (`@texuli/forms`).** Its first edit
+gave back a form without its rules, its description and its submit label.
+Changing the options of a field removed their descriptions, and clearing a show
+condition also removed the conditions that make the field required or enabled.
+Now everything that the builder does not edit comes back as it was, members that
+it does not know included.
+
+- **Who was affected:** every app that saves what `onChange` of `FormBuilder`
+  gives (`@texuli/forms/builder`, new in `0.18.0`). A form that was edited and
+  saved there can be without them. They are not in the saved form: take them
+  from a backup.
+- **Still so in `0.18.1`: open a form with steps in `FormBuilder` and it gives
+  back one without.** The same goes for sections. The fields stay, in one list;
+  the titles, descriptions and conditions of the steps and sections go. Do not
+  save its result over such a form.
+- A rule that names a removed field now stays in the form, and the builder shows
+  it as a schema issue.
 
 ## 0.18.0
 

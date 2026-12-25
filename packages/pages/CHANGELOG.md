@@ -7,8 +7,8 @@ Generated from `docs/RELEASE.md` by `scripts/package-changelogs.ts`. Do not edit
 A security patch with more fixes: every published package moves to `0.18.1`
 together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
 installs pick it up. The package code changes are in
-`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages` and
-`@texuli/canvas`; update all five. The blueprint spec stays `0.15.0`. No export was
+`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
+`@texuli/canvas` and `@texuli/forms`; update all six. The blueprint spec stays `0.15.0`. No export was
 removed.
 See [the advisory](https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-picture-addresses.md).
 
@@ -43,10 +43,12 @@ What it does now:
   writes only over the document that it has. While what it refuses is in the
   document it refuses edits, and only a screen reader is told; a visible message
   is planned. Pass `validateDeck`, or keep the default tier, to edit there.
-- A canvas session removes only what that person could see and removed. It
+- A canvas session removes only what that person could see and removed. One
+  thing takes hidden shapes with it: removing the frame that holds them. It
   refuses a new shape whose id is in use by something that it cannot show
   (`duplicate-id`). In a shared canvas, the editor puts the session's replica id
-  in the ids of new shapes.
+  in the ids of new shapes. If your app adds shapes itself, do the same:
+  `createIdFactory` alone can give two people one id.
 - `commitCanvas(replica, next, previous)` takes an optional third argument, the
   projection that `next` was made from. If you call it yourself, pass it:
   without it, what the projection left out is still removed.

@@ -7,8 +7,8 @@ Generated from `docs/RELEASE.md` by `scripts/package-changelogs.ts`. Do not edit
 A security patch with more fixes: every published package moves to `0.18.1`
 together, and every internal `@texuli/*` pin is exactly `0.18.1`. `^0.18.0`
 installs pick it up. The package code changes are in
-`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages` and
-`@texuli/canvas`; update all five. The blueprint spec stays `0.15.0`. No export was
+`@texuli/player`, `@texuli/charts`, `@texuli/primitives`, `@texuli/pages`,
+`@texuli/canvas` and `@texuli/forms`; update all six. The blueprint spec stays `0.15.0`. No export was
 removed.
 See [the advisory](https://github.com/DailybotHQ/texuli/blob/main/docs/advisories/2026-12-picture-addresses.md).
 
